@@ -361,3 +361,81 @@ button {
         font-size: 30px;
     }
 }
+
+/* Sélecteur de langue */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.language-switch {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+    .language-switch button {
+        border: 0;
+        background: transparent;
+        padding: 6px 3px;
+        cursor: pointer;
+        color: var(--text);
+    }
+
+        .language-switch button.selected {
+            color: var(--gold-dark);
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+/* Affichage arabe de droite à gauche */
+html[dir="rtl"] body {
+    text-align: right;
+}
+
+html[dir="rtl"] .product-promo {
+    left: auto;
+    right: 12px;
+}
+
+html[dir="rtl"] .catalog-search input {
+    text-align: right;
+}
+
+@media (max-width: 850px) {
+    .header-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+/* Police arabe et présentation RTL */
+html[lang="ar"],
+html[lang="ar"] body,
+html[lang="ar"] button,
+html[lang="ar"] input {
+    font-family: 'Cairo', sans-serif;
+}
+
+    html[lang="ar"] body {
+        direction: rtl;
+    }
+
+    html[lang="ar"] .hero-content,
+    html[lang="ar"] .welcome-section,
+    html[lang="ar"] .product-info {
+        text-align: right;
+    }
+
+    html[lang="ar"] .hero-content {
+        direction: rtl;
+    }
+
+html[lang="fr"] body {
+    direction: ltr;
+    font-family: 'Montserrat', sans-serif;
+}

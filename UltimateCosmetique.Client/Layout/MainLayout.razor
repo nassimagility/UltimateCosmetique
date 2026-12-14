@@ -1,4 +1,7 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject UltimateCosmetique.Client.Services.LanguageService Language
+@inject IJSRuntime JS
 
 <div class="store-layout">
 
@@ -9,15 +12,30 @@
         </div>
 
         <nav class="store-nav">
-            <a href="/">Accueil</a>
-            <a href="/catalogue">Catalogue</a>
-            <a href="/promotions">Promotions</a>
-            <a href="/contact">Contact</a>
+            <a href="/">@Language.Text("Accueil", "الرئيسية")</a>
+            <a href="/catalogue">@Language.Text("Catalogue", "المنتجات")</a>
+            <a href="/promotions">@Language.Text("Promotions", "العروض")</a>
+            <a href="/contact">@Language.Text("Contact", "اتصل بنا")</a>
         </nav>
 
-        <a href="/panier" class="cart-link">
-            <span>♡</span> Mon panier
-        </a>
+        <div class="header-actions">
+            <div class="language-switch">
+                <button class="@(Language.IsArabic ? "selected" : "")"
+                        @onclick="SelectArabic">
+                    العربية
+                </button>
+                <span>|</span>
+                <button class="@(!Language.IsArabic ? "selected" : "")"
+                        @onclick="SelectFrench">
+                    Français
+                </button>
+            </div>
+
+            <a href="/panier" class="cart-link">
+                <span>♡</span>
+                @Language.Text("Mon panier", "سلتي")
+            </a>
+        </div>
     </header>
 
     <main>
@@ -26,8 +44,36 @@
 
     <footer class="store-footer">
         <div class="footer-brand">ULTIMATE COSMÉTIQUE</div>
-        <p>Beauté, soin et élégance.</p>
-        <p>© 2026 ULTIMATE. Tous droits réservés.</p>
+        <p>@Language.Text("Beauté, soin et élégance.", "الجمال والعناية والأناقة.")</p>
+        <p>@Language.Text("© 2026 ULTIMATE. Tous droits réservés.", "© 2026 ULTIMATE. جميع الحقوق محفوظة.")</p>
     </footer>
 
 </div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        Language.OnChange += RefreshLayout;
+        await Language.InitializeAsync(JS);
+    }
+
+    private async Task SelectArabic()
+    {
+        await Language.SetLanguageAsync("ar");
+    }
+
+    private async Task SelectFrench()
+    {
+        await Language.SetLanguageAsync("fr");
+    }
+
+    private void RefreshLayout()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Language.OnChange -= RefreshLayout;
+    }
+}
