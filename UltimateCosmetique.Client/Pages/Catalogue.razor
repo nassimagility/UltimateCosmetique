@@ -1,4 +1,7 @@
-﻿@page "/catalogue"
+
+@page "/catalogue"
+@using System.Net.Http.Json
+@inject HttpClient Http
 
 <PageTitle>Catalogue - ULTIMATE COSMÉTIQUE</PageTitle>
 
@@ -10,55 +13,171 @@
         <p>Découvrez notre univers beauté et bien-être.</p>
     </div>
 
-    <div class="catalog-filters">
-        <button class="filter-active">Tous les produits</button>
-        <button>Visage</button>
-        <button>Corps</button>
-        <button>Cheveux</button>
-        <button>Bien-être</button>
-    </div>
+    @if (chargement)
+    {
+        <p class="catalog-message">Chargement des produits...</p>
+    }
+    else if (!string.IsNullOrEmpty(erreur))
+    {
+        <p class="catalog-error">@erreur</p>
+    }
+    else
+    {
+        <div class="catalog-search">
+            <input type="search"
+                   placeholder="Rechercher un produit ou SKU..."
+                   @bind="recherche"
+                   @bind:event="oninput" />
+        </div>
 
-    <div class="products-grid">
+        <div class="catalog-filters">
+            <button class="@(categorieSelectionnee == 0 ? "filter-active" : "")"
+                    @onclick="() => FiltrerCategorie(0)">
+                Toutes
+            </button>
 
-        <article class="product-card">
-            <div class="product-image">
-                <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80" alt="Soin cosmétique" />
-            </div>
-            <div class="product-info">
-                <span>SOINS DU VISAGE</span>
-                <h3>Soin visage</h3>
-                <p>Une routine beauté au quotidien.</p>
-                <strong>Prix à définir</strong>
-                <button disabled>Ajouter au panier</button>
-            </div>
-        </article>
+            @foreach (var categorie in categories)
+            {
+                <button class="@(categorieSelectionnee == categorie.id ? "filter-active" : "")"
+                        @onclick="() => FiltrerCategorie(categorie.id)">
+                    @categorie.nom
+                </button>
+            }
+        </div>
 
-        <article class="product-card">
-            <div class="product-image">
-                <img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=600&q=80" alt="Sérum cosmétique" />
-            </div>
-            <div class="product-info">
-                <span>SÉRUMS</span>
-                <h3>Sérum beauté</h3>
-                <p>Un soin pour votre routine quotidienne.</p>
-                <strong>Prix à définir</strong>
-                <button disabled>Ajouter au panier</button>
-            </div>
-        </article>
+        <p class="catalog-count">
+            @ProduitsFiltres.Count produit(s)
+        </p>
 
-        <article class="product-card">
-            <div class="product-image">
-                <img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=600&q=80" alt="Produits de soin" />
-            </div>
-            <div class="product-info">
-                <span>SOINS DU CORPS</span>
-                <h3>Soin du corps</h3>
-                <p>Un moment de douceur et de bien-être.</p>
-                <strong>Prix à définir</strong>
-                <button disabled>Ajouter au panier</button>
-            </div>
-        </article>
+        <div class="products-grid">
+            @foreach (var produit in ProduitsFiltres)
+            {
+                <article class="product-card" @key="produit.id">
+                    <div class="product-image">
+                        @if (produit.prix_promotionnel.HasValue &&
+                             produit.prix_promotionnel.Value < produit.prix)
+                        {
+                            <span class="product-promo">PROMO</span>
+                        }
 
-    </div>
+                        <img src="@produit.image_url"
+                             alt="@produit.nom"
+                             loading="lazy" />
+                    </div>
+
+                    <div class="product-info">
+                        <span>@produit.categorie_nom</span>
+                        <h3>@produit.nom</h3>
+
+                        @if (!string.IsNullOrWhiteSpace(produit.description))
+                        {
+                            <p>@produit.description</p>
+                        }
+
+                        <div class="product-prices">
+                            @if (produit.prix_promotionnel.HasValue &&
+                                 produit.prix_promotionnel.Value < produit.prix)
+                            {
+                                <del>@produit.prix.ToString("N0") DA</del>
+                                <strong>@produit.prix_promotionnel.Value.ToString("N0") DA</strong>
+                            }
+                            else
+                            {
+                                <strong>@produit.prix.ToString("N0") DA</strong>
+                            }
+                        </div>
+
+                        <small>Réf. @produit.sku</small>
+                    </div>
+                </article>
+            }
+        </div>
+
+        @if (ProduitsFiltres.Count == 0)
+        {
+            <p class="catalog-message">Aucun produit trouvé.</p>
+        }
+    }
 
 </section>
+
+@code {
+    private List<Produit> produits = new();
+    private List<Categorie> categories = new();
+
+    private bool chargement = true;
+    private string erreur = "";
+    private string recherche = "";
+    private int categorieSelectionnee = 0;
+
+    private List<Produit> ProduitsFiltres =>
+        produits.Where(p =>
+            (categorieSelectionnee == 0 || p.categorie_id == categorieSelectionnee)
+            &&
+            (string.IsNullOrWhiteSpace(recherche)
+             || (p.nom?.Contains(recherche, StringComparison.OrdinalIgnoreCase) ?? false)
+             || (p.sku?.Contains(recherche, StringComparison.OrdinalIgnoreCase) ?? false))
+        ).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var resultatProduits =
+                await Http.GetFromJsonAsync<ReponseProduits>("api/produits");
+
+            if (resultatProduits?.success == true)
+                produits = resultatProduits.produits ?? new();
+
+            var resultatCategories =
+                await Http.GetFromJsonAsync<ReponseCategories>("api/categories");
+
+            if (resultatCategories?.success == true)
+                categories = resultatCategories.categories ?? new();
+        }
+        catch (Exception ex)
+        {
+            erreur = "Impossible de charger le catalogue. " + ex.Message;
+        }
+        finally
+        {
+            chargement = false;
+        }
+    }
+
+    private void FiltrerCategorie(int id)
+    {
+        categorieSelectionnee = id;
+    }
+
+    public class ReponseProduits
+    {
+        public bool success { get; set; }
+        public List<Produit>? produits { get; set; }
+    }
+
+    public class ReponseCategories
+    {
+        public bool success { get; set; }
+        public List<Categorie>? categories { get; set; }
+    }
+
+    public class Produit
+    {
+        public int id { get; set; }
+        public int categorie_id { get; set; }
+        public string? categorie_nom { get; set; }
+        public string? nom { get; set; }
+        public string? description { get; set; }
+        public decimal prix { get; set; }
+        public decimal? prix_promotionnel { get; set; }
+        public string? image_url { get; set; }
+        public string? sku { get; set; }
+    }
+
+    public class Categorie
+    {
+        public int id { get; set; }
+        public string? nom { get; set; }
+    }
+}
