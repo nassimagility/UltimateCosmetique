@@ -1,4 +1,8 @@
-﻿@inherits LayoutComponentBase
+
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject UltimateCosmetique.Client.Services.LanguageService Language
+@inject Microsoft.JSInterop.IJSRuntime JS
 
 <div class="store-layout">
 
@@ -8,16 +12,35 @@
             <span class="brand-subtitle">COSMÉTIQUE</span>
         </div>
 
-        <nav class="store-nav">
-            <a href="/">Accueil</a>
-            <a href="/catalogue">Catalogue</a>
-            <a href="/promotions">Promotions</a>
-            <a href="/contact">Contact</a>
-        </nav>
+        <div class="header-actions">
 
-        <a href="/panier" class="cart-link">
-            <span>♡</span> Mon panier
-        </a>
+            <nav class="store-nav">
+                <a href="/">@Language.Text("Accueil", "الرئيسية")</a>
+                <a href="/catalogue">@Language.Text("Catalogue", "المنتجات")</a>
+                <a href="/promotions">@Language.Text("Promotions", "التخفيضات")</a>
+                <a href="/contact">@Language.Text("Contact", "اتصل بنا")</a>
+            </nav>
+
+            <div class="language-switch">
+                <button class="@(Language.IsArabic ? "selected" : "")"
+                        @onclick='() => Language.SetLanguageAsync("ar")'>
+                    العربية
+                </button>
+
+                <span>|</span>
+
+                <button class="@(!Language.IsArabic ? "selected" : "")"
+                        @onclick='() => Language.SetLanguageAsync("fr")'>
+                    Français
+                </button>
+            </div>
+
+            <a href="/panier" class="cart-link">
+                <span>♡</span>
+                @Language.Text("Mon panier", "سلتي")
+            </a>
+
+        </div>
     </header>
 
     <main>
@@ -26,8 +49,39 @@
 
     <footer class="store-footer">
         <div class="footer-brand">ULTIMATE COSMÉTIQUE</div>
-        <p>Beauté, soin et élégance.</p>
-        <p>© 2026 ULTIMATE. Tous droits réservés.</p>
+
+        <p>@Language.Text("Beauté, soin et élégance.", "الجمال والعناية والأناقة.")</p>
+
+        <p>
+            @Language.Text("© 2026 ULTIMATE. Tous droits réservés.",
+                           "© 2026 ULTIMATE. جميع الحقوق محفوظة.")
+        </p>
     </footer>
 
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Language.OnChange += ActualiserAffichage;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Language.InitializeAsync(JS);
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void ActualiserAffichage()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Language.OnChange -= ActualiserAffichage;
+    }
+}
