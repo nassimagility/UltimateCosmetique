@@ -553,3 +553,96 @@ button {
         font-size: 15px;
     }
 }
+
+/* =====================================
+   GESTION BILINGUE ARABE / FRANÇAIS
+===================================== */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.language-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.language-switch button {
+    border: 0;
+    background: transparent;
+    padding: 6px 3px;
+    cursor: pointer;
+    color: var(--text);
+}
+
+.language-switch button.selected {
+    color: var(--gold-dark);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* Police arabe */
+html[lang="ar"],
+html[lang="ar"] body,
+html[lang="ar"] button,
+html[lang="ar"] input {
+    font-family: 'Cairo', sans-serif;
+}
+
+/* Direction arabe */
+html[dir="rtl"] body {
+    direction: rtl;
+}
+
+html[dir="rtl"] .store-header {
+    direction: rtl;
+}
+
+html[dir="rtl"] .store-nav,
+html[dir="rtl"] .header-actions {
+    direction: rtl;
+}
+
+html[dir="rtl"] .hero-content,
+html[dir="rtl"] .welcome-section,
+html[dir="rtl"] .product-info {
+    text-align: right;
+}
+
+html[dir="rtl"] .hero-content {
+    align-items: flex-start;
+}
+
+html[dir="rtl"] .product-promo {
+    left: auto;
+    right: 12px;
+}
+
+html[dir="rtl"] .catalog-search input {
+    text-align: right;
+}
+
+/* Direction française */
+html[dir="ltr"] body {
+    direction: ltr;
+    font-family: 'Montserrat', Arial, sans-serif;
+}
+
+/* Adaptation mobile */
+@media (max-width: 850px) {
+    .header-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .language-switch {
+        justify-content: center;
+    }
+}
+
