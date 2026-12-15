@@ -270,7 +270,7 @@
 private async Task AjouterAuPanier(ProduitDto produit)
 {
     await Panier.AjouterAsync(
-        new PanierService.ArticlePanier
+        new UltimateCosmetique.Client.Services.PanierService.ArticlePanier
         {
             ProduitId = produit.id,
             Nom = NomProduit(produit),
