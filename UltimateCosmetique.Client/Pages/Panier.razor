@@ -1,96 +1,166 @@
 
 @page "/panier"
 @implements IDisposable
+
 @inject UltimateCosmetique.Client.Services.PanierService ServicePanier
 @inject UltimateCosmetique.Client.Services.LanguageService Language
 
-<PageTitle>@Language.Text("Mon panier - ULTIMATE COSMÉTIQUE", "سلتي - ULTIMATE COSMÉTIQUE")</PageTitle>
+<PageTitle>
+    @Language.Text("Mon panier - ULTIMATE COSMÉTIQUE", "سلتي - ULTIMATE COSMÉTIQUE")
+</PageTitle>
 
 <section class="catalog-page">
+
     <div class="section-heading">
-        <span>@Language.Text("VOTRE SÉLECTION", "اختياراتك")</span>
-        <h1>@Language.Text("Mon panier", "سلة التسوق")</h1>
-        <p>@Language.Text("Retrouvez les produits que vous avez sélectionnés.", "تجدين هنا المنتجات التي اخترتِها.")</p>
+        <span>
+            @Language.Text("VOTRE SÉLECTION", "اختياراتك")
+        </span>
+
+        <h1>
+            @Language.Text("Mon panier", "سلة التسوق")
+        </h1>
+
+        <p>
+            @Language.Text(
+                "Retrouvez les produits que vous avez sélectionnés.",
+                "تجدين هنا المنتجات التي اخترتِها.")
+        </p>
     </div>
 
-    @if (!initialise)
-    {
-        <p>@Language.Text("Chargement du panier...", "جارٍ تحميل السلة...")</p>
-    }
-    else if (Panier.Articles.Count == 0)
+    @if (!estInitialise)
     {
         <div class="welcome-section">
-            <h2>@Language.Text("Votre panier est vide", "سلتك فارغة")</h2>
-            <p>@Language.Text("Découvrez nos produits et ajoutez vos favoris.", "اكتشفي منتجاتنا وأضيفي ما يناسبكِ.")</p>
+            <p>
+                @Language.Text("Chargement du panier...", "جارٍ تحميل السلة...")
+            </p>
+        </div>
+    }
+    else if (ServicePanier.Articles.Count == 0)
+    {
+        <div class="welcome-section">
+
+            <h2>
+                @Language.Text("Votre panier est vide", "سلتك فارغة")
+            </h2>
+
+            <p>
+                @Language.Text(
+                    "Découvrez nos produits et ajoutez vos favoris.",
+                    "اكتشفي منتجاتنا وأضيفي منتجاتك المفضلة.")
+            </p>
+
             <a href="/catalogue" class="hero-button">
                 @Language.Text("Voir le catalogue", "تصفحي المنتجات")
             </a>
+
         </div>
     }
     else
     {
         <div class="products-grid">
-            @foreach (var article in Panier.Articles)
+
+            @foreach (var article in ServicePanier.Articles)
             {
                 <article class="product-card" @key="article.ProduitId">
+
                     <div class="product-image">
+
                         @if (!string.IsNullOrWhiteSpace(article.ImageUrl))
                         {
-                            <img src="@article.ImageUrl" alt="@article.Nom" />
+                            <img src="@article.ImageUrl"
+                                 alt="@article.Nom" />
                         }
+
                     </div>
 
                     <div class="product-info">
+
                         <h3>@article.Nom</h3>
-                        <small>@Language.Text("Réf.", "المرجع") @article.SKU</small>
+
+                        <small>
+                            @Language.Text("Référence :", "المرجع:")
+                            @article.SKU
+                        </small>
 
                         <p>
                             @Language.Text("Prix unitaire :", "سعر الوحدة:")
-                            <strong>@article.PrixUnitaire.ToString("N0") DA</strong>
+                            <strong>
+                                @article.PrixUnitaire.ToString("N0") DA
+                            </strong>
                         </p>
 
                         <div class="cart-quantity">
-                            <button @onclick="() => ModifierQuantite(article.ProduitId, article.Quantite - 1)">−</button>
+
+                            <button type="button"
+                                    aria-label="Diminuer la quantité"
+                                    @onclick="() => ModifierQuantite(article.ProduitId, article.Quantite - 1)">
+                                −
+                            </button>
+
                             <strong>@article.Quantite</strong>
-                            <button @onclick="() => ModifierQuantite(article.ProduitId, article.Quantite + 1)">+</button>
+
+                            <button type="button"
+                                    aria-label="Augmenter la quantité"
+                                    @onclick="() => ModifierQuantite(article.ProduitId, article.Quantite + 1)">
+                                +
+                            </button>
+
                         </div>
 
                         <p>
                             @Language.Text("Sous-total :", "المجموع:")
-                            <strong>@((article.PrixUnitaire * article.Quantite).ToString("N0")) DA</strong>
+                            <strong>
+                                @((article.PrixUnitaire * article.Quantite).ToString("N0")) DA
+                            </strong>
                         </p>
 
-                        <button class="hero-button"
-                                @onclick="() => Supprimer(article.ProduitId)">
+                        <button type="button"
+                                class="hero-button"
+                                @onclick="() => SupprimerArticle(article.ProduitId)">
                             @Language.Text("Supprimer", "حذف")
                         </button>
+
                     </div>
+
                 </article>
             }
+
         </div>
 
         <div class="welcome-section">
-            <h2>@Language.Text("Total du panier", "المجموع الإجمالي")</h2>
-            <h2>@Panier.Total.ToString("N0") DA</h2>
+
+            <h2>
+                @Language.Text("Récapitulatif de votre panier", "ملخص سلة التسوق")
+            </h2>
 
             <p>
-                @Panier.NombreArticles
+                @ServicePanier.NombreArticles
                 @Language.Text("article(s)", "منتج")
             </p>
 
-            <button class="hero-button" @onclick="ViderPanier">
+            <h2>
+                @Language.Text("Total :", "المجموع:")
+                @ServicePanier.Total.ToString("N0") DA
+            </h2>
+
+            <button type="button"
+                    class="hero-button"
+                    @onclick="ViderPanier">
                 @Language.Text("Vider le panier", "إفراغ السلة")
             </button>
+
         </div>
     }
+
 </section>
 
 @code {
-    private bool initialise = false;
+
+    private bool estInitialise;
 
     protected override void OnInitialized()
     {
-        Panier.OnChange += ActualiserAffichage;
+        ServicePanier.OnChange += ActualiserAffichage;
         Language.OnChange += ActualiserAffichage;
     }
 
@@ -98,8 +168,10 @@
     {
         if (firstRender)
         {
-            await Panier.InitialiserAsync();
-            initialise = true;
+            await ServicePanier.InitialiserAsync();
+
+            estInitialise = true;
+
             await InvokeAsync(StateHasChanged);
         }
     }
@@ -111,22 +183,22 @@
 
     private async Task ModifierQuantite(int produitId, int quantite)
     {
-        await Panier.ModifierQuantiteAsync(produitId, quantite);
+        await ServicePanier.ModifierQuantiteAsync(produitId, quantite);
     }
 
-    private async Task Supprimer(int produitId)
+    private async Task SupprimerArticle(int produitId)
     {
-        await Panier.SupprimerAsync(produitId);
+        await ServicePanier.SupprimerAsync(produitId);
     }
 
     private async Task ViderPanier()
     {
-        await Panier.ViderAsync();
+        await ServicePanier.ViderAsync();
     }
 
     public void Dispose()
     {
-        Panier.OnChange -= ActualiserAffichage;
+        ServicePanier.OnChange -= ActualiserAffichage;
         Language.OnChange -= ActualiserAffichage;
     }
 }
