@@ -15,8 +15,6 @@ builder.Services.AddScoped(sp =>
     {
         BaseAddress = new Uri("https://ultimatecosmetique.nassim-agility.workers.dev/")
     });
-
 // Service de gestion des langues arabe et français
 builder.Services.AddScoped<LanguageService>();
-
 await builder.Build().RunAsync();

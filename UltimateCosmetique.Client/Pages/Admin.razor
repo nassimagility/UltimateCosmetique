@@ -1,0 +1,230 @@
+﻿@page "/admin"
+@using System.Net.Http
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@using System.Collections.Generic
+@using System.Threading.Tasks
+@inject HttpClient Http
+
+<PageTitle>Administration - Ultimate Cosmétique</PageTitle>
+
+<div class="admin-container">
+    <div class="admin-card">
+        <h2>ULTIMATE COSMÉTIQUE</h2>
+        <h3>Espace administration</h3>
+        <p>Connectez-vous pour consulter les commandes.</p>
+
+        @if (!connecte)
+        {
+            <input type="password"
+                   @bind="cleAdmin"
+                   placeholder="Clé administrateur"
+                   class="admin-input" />
+
+            <button @onclick="ChargerCommandes"
+                    disabled="@chargement"
+                    class="admin-button">
+                @(chargement ? "Connexion..." : "Se connecter")
+            </button>
+        }
+        else
+        {
+            <p class="success">Connexion administrateur réussie.</p>
+
+            <button @onclick="ChargerCommandes"
+                    class="admin-button">
+                Actualiser les commandes
+            </button>
+
+            <button @onclick="Deconnexion"
+                    class="logout-button">
+                Déconnexion
+            </button>
+
+            <h3>Commandes reçues : @commandes.Count</h3>
+
+            @foreach (var commande in commandes)
+            {
+                <div class="commande-card">
+                    <h4>@commande.reference</h4>
+                    <p><b>Client :</b> @commande.prenom @commande.nom</p>
+                    <p><b>Téléphone :</b> @commande.telephone</p>
+                    <p><b>Adresse :</b> @commande.adresse</p>
+                    <p><b>Wilaya :</b> @commande.wilaya</p>
+                    <p><b>Commune :</b> @commande.commune</p>
+                    <p><b>Montant :</b> @commande.montant_total DA</p>
+                    <p><b>Livraison :</b> @commande.frais_livraison DA</p>
+                    <p><b>Statut :</b> @commande.statut</p>
+                    <p><b>Paiement :</b> @commande.statut_paiement</p>
+                    <p><b>Date :</b> @commande.date_commande</p>
+                    <p><b>Note :</b> @commande.note_client</p>
+
+                    <h5>Produits commandés</h5>
+
+                    @foreach (var article in commande.articles)
+                    {
+                        <p>
+                            @article.produit —
+                            Quantité : @article.quantite —
+                            @article.prix_unitaire DA
+                        </p>
+                    }
+                </div>
+            }
+        }
+
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <p class="error">@message</p>
+        }
+    </div>
+</div>
+
+<style>
+    .admin-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .admin-card {
+        background: #fff;
+        border: 1px solid #e5dfd3;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 5px 25px #0000000d;
+    }
+
+        .admin-card h2 {
+            color: #a17a39;
+            text-align: center;
+        }
+
+    .admin-input {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        margin: 20px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+
+    .admin-button, .logout-button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    .admin-button {
+        background: #a17a39;
+        color: white;
+    }
+
+    .logout-button {
+        background: #555;
+        color: white;
+    }
+
+    .commande-card {
+        border: 1px solid #e5dfd3;
+        border-radius: 10px;
+        padding: 18px;
+        margin-top: 20px;
+        overflow-wrap: anywhere;
+    }
+
+    .success {
+        color: green;
+    }
+
+    .error {
+        color: #c62828;
+    }
+</style>
+
+@code {
+    private string cleAdmin = "";
+    private string message = "";
+    private bool connecte = false;
+    private bool chargement = false;
+
+    private List<CommandeAdmin> commandes = new();
+
+    private async Task ChargerCommandes()
+    {
+        chargement = true;
+        message = "";
+
+        try
+        {
+            Http.DefaultRequestHeaders.Remove("X-Admin-Key");
+            Http.DefaultRequestHeaders.Add("X-Admin-Key", cleAdmin);
+
+            var resultat = await Http.GetFromJsonAsync<ReponseAdmin>(
+                "https://ultimatecosmetique.nassim-agility.workers.dev/api/admin/commandes");
+
+            if (resultat?.success == true)
+            {
+                commandes = resultat.commandes ?? new();
+                connecte = true;
+            }
+            else
+            {
+                message = "Impossible de charger les commandes.";
+            }
+        }
+        catch
+        {
+            message = "Clé incorrecte ou erreur de connexion au serveur.";
+            connecte = false;
+        }
+        finally
+        {
+            chargement = false;
+        }
+    }
+
+    private void Deconnexion()
+    {
+        Http.DefaultRequestHeaders.Remove("X-Admin-Key");
+        cleAdmin = "";
+        commandes.Clear();
+        connecte = false;
+        message = "";
+    }
+
+    public class ReponseAdmin
+    {
+        public bool success { get; set; }
+        public List<CommandeAdmin> commandes { get; set; } = new();
+    }
+
+    public class CommandeAdmin
+    {
+        public int id { get; set; }
+        public string reference { get; set; } = "";
+        public decimal montant_total { get; set; }
+        public decimal frais_livraison { get; set; }
+        public string statut { get; set; } = "";
+        public string statut_paiement { get; set; } = "";
+        public string date_commande { get; set; } = "";
+        public string note_client { get; set; } = "";
+        public string nom { get; set; } = "";
+        public string prenom { get; set; } = "";
+        public string telephone { get; set; } = "";
+        public string adresse { get; set; } = "";
+        public string wilaya { get; set; } = "";
+        public string commune { get; set; } = "";
+        public List<ArticleAdmin> articles { get; set; } = new();
+    }
+
+    public class ArticleAdmin
+    {
+        public string produit { get; set; } = "";
+        public int quantite { get; set; }
+        public decimal prix_unitaire { get; set; }
+    }
+}
