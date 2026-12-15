@@ -47,7 +47,7 @@
                             <span style="text-decoration: line-through; opacity: .6;">
                                 @produit.prix.ToString("N0") DA
                             </span>
-                            <strong>@produit.prix_promo.ToString("N0") DA</strong>
+                           <strong>@produit.prix_promotionnel.Value.ToString("N0") DA</strong>
                         </p>
 
                         <p>
@@ -65,9 +65,11 @@
     private bool chargement = true;
     private string erreur = "";
     private List<ProduitPromo> produits = new();
-
-    private IEnumerable<ProduitPromo> ProduitsPromos =>
-        produits.Where(p => p.prix_promo > 0 && p.prix_promo < p.prix);
+private IEnumerable<ProduitPromo> ProduitsPromos =>
+    produits.Where(p =>
+        p.prix_promotionnel.HasValue &&
+        p.prix_promotionnel.Value > 0 &&
+        p.prix_promotionnel.Value < p.prix);
 
     protected override async Task OnInitializedAsync()
     {
@@ -102,6 +104,6 @@
         public string sku { get; set; } = "";
         public string? image_url { get; set; }
         public decimal prix { get; set; }
-        public decimal prix_promo { get; set; }
+       public decimal? prix_promotionnel { get; set; }
     }
 }
