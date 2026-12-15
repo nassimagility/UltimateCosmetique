@@ -1,13 +1,15 @@
 
 @inherits LayoutComponentBase
 @implements IDisposable
+
 @inject UltimateCosmetique.Client.Services.LanguageService Language
-@inject Microsoft.JSInterop.IJSRuntime JS
 @inject UltimateCosmetique.Client.Services.PanierService Panier
+@inject Microsoft.JSInterop.IJSRuntime JS
 
 <div class="store-layout">
 
     <header class="store-header">
+
         <div class="brand">
             <span class="brand-name">ULTIMATE</span>
             <span class="brand-subtitle">COSMÉTIQUE</span>
@@ -16,13 +18,25 @@
         <div class="header-actions">
 
             <nav class="store-nav">
-                <a href="/">@Language.Text("Accueil", "الرئيسية")</a>
-                <a href="/catalogue">@Language.Text("Catalogue", "المنتجات")</a>
-                <a href="/promotions">@Language.Text("Promotions", "التخفيضات")</a>
-                <a href="/contact">@Language.Text("Contact", "اتصل بنا")</a>
+                <a href="/">
+                    @Language.Text("Accueil", "الرئيسية")
+                </a>
+
+                <a href="/catalogue">
+                    @Language.Text("Catalogue", "المنتجات")
+                </a>
+
+                <a href="/promotions">
+                    @Language.Text("Promotions", "التخفيضات")
+                </a>
+
+                <a href="/contact">
+                    @Language.Text("Contact", "اتصل بنا")
+                </a>
             </nav>
 
             <div class="language-switch">
+
                 <button class="@(Language.IsArabic ? "selected" : "")"
                         @onclick='() => Language.SetLanguageAsync("ar")'>
                     العربية
@@ -34,14 +48,21 @@
                         @onclick='() => Language.SetLanguageAsync("fr")'>
                     Français
                 </button>
+
             </div>
 
             <a href="/panier" class="cart-link">
                 <span>♡</span>
+
                 @Language.Text("Mon panier", "سلتي")
+
+                <span class="cart-count">
+                    @Panier.NombreArticles
+                </span>
             </a>
 
         </div>
+
     </header>
 
     <main>
@@ -49,22 +70,33 @@
     </main>
 
     <footer class="store-footer">
-        <div class="footer-brand">ULTIMATE COSMÉTIQUE</div>
 
-        <p>@Language.Text("Beauté, soin et élégance.", "الجمال والعناية والأناقة.")</p>
+        <div class="footer-brand">
+            ULTIMATE COSMÉTIQUE
+        </div>
 
         <p>
-            @Language.Text("© 2026 ULTIMATE. Tous droits réservés.",
-                           "© 2026 ULTIMATE. جميع الحقوق محفوظة.")
+            @Language.Text(
+                "Beauté, soin et élégance.",
+                "الجمال والعناية والأناقة.")
         </p>
+
+        <p>
+            @Language.Text(
+                "© 2026 ULTIMATE. Tous droits réservés.",
+                "© 2026 ULTIMATE. جميع الحقوق محفوظة.")
+        </p>
+
     </footer>
 
 </div>
 
 @code {
+
     protected override void OnInitialized()
     {
         Language.OnChange += ActualiserAffichage;
+        Panier.OnChange += ActualiserAffichage;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -72,6 +104,8 @@
         if (firstRender)
         {
             await Language.InitializeAsync(JS);
+            await Panier.InitialiserAsync();
+
             await InvokeAsync(StateHasChanged);
         }
     }
@@ -84,5 +118,6 @@
     public void Dispose()
     {
         Language.OnChange -= ActualiserAffichage;
+        Panier.OnChange -= ActualiserAffichage;
     }
 }
