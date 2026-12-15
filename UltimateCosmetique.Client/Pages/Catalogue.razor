@@ -119,6 +119,13 @@
                             {
                                 <small>@Language.Text("Rupture de stock", "نفد المخزون")</small>
                             }
+@if (produit.Stock > 0)
+{
+    <button class="hero-button"
+            @onclick="() => AjouterAuPanier(produit)">
+        @Language.Text("Ajouter au panier", "أضيفي إلى السلة")
+    </button>
+}
                         </div>
                     </article>
                 }
