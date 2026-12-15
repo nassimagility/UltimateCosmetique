@@ -1,17 +1,34 @@
-﻿@page "/"
 
-<PageTitle>ULTIMATE COSMÉTIQUE - Boutique officielle</PageTitle>
+@page "/"
+@inject UltimateCosmetique.Client.Services.LanguageService Language
+
+<PageTitle>@Language.Text("ULTIMATE COSMÉTIQUE - Boutique officielle", "ULTIMATE COSMÉTIQUE - المتجر الرسمي")</PageTitle>
 
 <section class="hero">
     <div class="hero-content">
-        <span class="hero-label">L'UNIVERS DE LA BEAUTÉ</span>
-        <h1>Révélez votre<br /> beauté naturelle</h1>
+        <span class="hero-label">
+            @Language.Text("L'UNIVERS DE LA BEAUTÉ", "عالم الجمال")
+        </span>
+
+        <h1>
+            @if (Language.IsArabic)
+            {
+                <text>اكتشفي جمالكِ<br /> الطبيعي</text>
+            }
+            else
+            {
+                <text>Révélez votre<br /> beauté naturelle</text>
+            }
+        </h1>
+
         <p>
-            Découvrez notre sélection de soins et de produits
-            cosmétiques pour prendre soin de vous chaque jour.
+            @Language.Text(
+                "Découvrez notre sélection de soins et de produits cosmétiques pour prendre soin de vous chaque jour.",
+                "اكتشفي مجموعتنا المختارة من منتجات العناية والتجميل وامنحي نفسكِ العناية التي تستحقينها كل يوم.")
         </p>
+
         <a href="/catalogue" class="hero-button">
-            Découvrir nos produits
+            @Language.Text("Découvrir nos produits", "اكتشفي منتجاتنا")
         </a>
     </div>
 
@@ -25,43 +42,60 @@
 
 <section class="categories-section">
     <div class="section-heading">
-        <span>EXPLOREZ NOTRE UNIVERS</span>
-        <h2>Nos catégories</h2>
-        <p>Tout ce dont votre beauté a besoin.</p>
+        <span>
+            @Language.Text("EXPLOREZ NOTRE UNIVERS", "اكتشفي عالمنا")
+        </span>
+
+        <h2>
+            @Language.Text("Nos catégories", "أصناف منتجاتنا")
+        </h2>
+
+        <p>
+            @Language.Text(
+                "Tout ce dont votre beauté a besoin.",
+                "كل ما تحتاجينه لجمالكِ.")
+        </p>
     </div>
 
     <div class="category-grid">
         <a href="/catalogue" class="category-card">
             <div class="category-icon">✧</div>
-            <h3>Soins du visage</h3>
-            <span>Découvrir →</span>
+            <h3>@Language.Text("Soins du visage", "العناية بالوجه")</h3>
+            <span>@Language.Text("Découvrir →", "اكتشفي ←")</span>
         </a>
 
         <a href="/catalogue" class="category-card">
             <div class="category-icon">❀</div>
-            <h3>Soins du corps</h3>
-            <span>Découvrir →</span>
+            <h3>@Language.Text("Soins du corps", "العناية بالجسم")</h3>
+            <span>@Language.Text("Découvrir →", "اكتشفي ←")</span>
         </a>
 
         <a href="/catalogue" class="category-card">
             <div class="category-icon">♡</div>
-            <h3>Soins des cheveux</h3>
-            <span>Découvrir →</span>
+            <h3>@Language.Text("Soins des cheveux", "العناية بالشعر")</h3>
+            <span>@Language.Text("Découvrir →", "اكتشفي ←")</span>
         </a>
 
         <a href="/catalogue" class="category-card">
             <div class="category-icon">✿</div>
-            <h3>Beauté & bien-être</h3>
-            <span>Découvrir →</span>
+            <h3>@Language.Text("Beauté & bien-être", "الجمال والعافية")</h3>
+            <span>@Language.Text("Découvrir →", "اكتشفي ←")</span>
         </a>
     </div>
 </section>
 
 <section class="welcome-section">
-    <span>LA BEAUTÉ AU QUOTIDIEN</span>
-    <h2>Bienvenue chez ULTIMATE</h2>
+    <span>
+        @Language.Text("LA BEAUTÉ AU QUOTIDIEN", "الجمال في حياتك اليومية")
+    </span>
+
+    <h2>
+        @Language.Text("Bienvenue chez ULTIMATE", "مرحباً بكِ في ULTIMATE")
+    </h2>
+
     <p>
-        Explorez notre univers de beauté et découvrez
-        des produits sélectionnés pour votre routine.
+        @Language.Text(
+            "Explorez notre univers de beauté et découvrez des produits sélectionnés pour votre routine.",
+            "اكتشفي عالمنا من الجمال ومنتجاتنا المختارة بعناية لتكون جزءاً من روتينكِ اليومي.")
     </p>
 </section>
