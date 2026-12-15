@@ -1,0 +1,132 @@
+
+@page "/panier"
+@implements IDisposable
+@inject UltimateCosmetique.Client.Services.PanierService Panier
+@inject UltimateCosmetique.Client.Services.LanguageService Language
+
+<PageTitle>@Language.Text("Mon panier - ULTIMATE COSMÉTIQUE", "سلتي - ULTIMATE COSMÉTIQUE")</PageTitle>
+
+<section class="catalog-page">
+    <div class="section-heading">
+        <span>@Language.Text("VOTRE SÉLECTION", "اختياراتك")</span>
+        <h1>@Language.Text("Mon panier", "سلة التسوق")</h1>
+        <p>@Language.Text("Retrouvez les produits que vous avez sélectionnés.", "تجدين هنا المنتجات التي اخترتِها.")</p>
+    </div>
+
+    @if (!initialise)
+    {
+        <p>@Language.Text("Chargement du panier...", "جارٍ تحميل السلة...")</p>
+    }
+    else if (Panier.Articles.Count == 0)
+    {
+        <div class="welcome-section">
+            <h2>@Language.Text("Votre panier est vide", "سلتك فارغة")</h2>
+            <p>@Language.Text("Découvrez nos produits et ajoutez vos favoris.", "اكتشفي منتجاتنا وأضيفي ما يناسبكِ.")</p>
+            <a href="/catalogue" class="hero-button">
+                @Language.Text("Voir le catalogue", "تصفحي المنتجات")
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="products-grid">
+            @foreach (var article in Panier.Articles)
+            {
+                <article class="product-card" @key="article.ProduitId">
+                    <div class="product-image">
+                        @if (!string.IsNullOrWhiteSpace(article.ImageUrl))
+                        {
+                            <img src="@article.ImageUrl" alt="@article.Nom" />
+                        }
+                    </div>
+
+                    <div class="product-info">
+                        <h3>@article.Nom</h3>
+                        <small>@Language.Text("Réf.", "المرجع") @article.SKU</small>
+
+                        <p>
+                            @Language.Text("Prix unitaire :", "سعر الوحدة:")
+                            <strong>@article.PrixUnitaire.ToString("N0") DA</strong>
+                        </p>
+
+                        <div class="cart-quantity">
+                            <button @onclick="() => ModifierQuantite(article.ProduitId, article.Quantite - 1)">−</button>
+                            <strong>@article.Quantite</strong>
+                            <button @onclick="() => ModifierQuantite(article.ProduitId, article.Quantite + 1)">+</button>
+                        </div>
+
+                        <p>
+                            @Language.Text("Sous-total :", "المجموع:")
+                            <strong>@((article.PrixUnitaire * article.Quantite).ToString("N0")) DA</strong>
+                        </p>
+
+                        <button class="hero-button"
+                                @onclick="() => Supprimer(article.ProduitId)">
+                            @Language.Text("Supprimer", "حذف")
+                        </button>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <div class="welcome-section">
+            <h2>@Language.Text("Total du panier", "المجموع الإجمالي")</h2>
+            <h2>@Panier.Total.ToString("N0") DA</h2>
+
+            <p>
+                @Panier.NombreArticles
+                @Language.Text("article(s)", "منتج")
+            </p>
+
+            <button class="hero-button" @onclick="ViderPanier">
+                @Language.Text("Vider le panier", "إفراغ السلة")
+            </button>
+        </div>
+    }
+</section>
+
+@code {
+    private bool initialise = false;
+
+    protected override void OnInitialized()
+    {
+        Panier.OnChange += ActualiserAffichage;
+        Language.OnChange += ActualiserAffichage;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Panier.InitialiserAsync();
+            initialise = true;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void ActualiserAffichage()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ModifierQuantite(int produitId, int quantite)
+    {
+        await Panier.ModifierQuantiteAsync(produitId, quantite);
+    }
+
+    private async Task Supprimer(int produitId)
+    {
+        await Panier.SupprimerAsync(produitId);
+    }
+
+    private async Task ViderPanier()
+    {
+        await Panier.ViderAsync();
+    }
+
+    public void Dispose()
+    {
+        Panier.OnChange -= ActualiserAffichage;
+        Language.OnChange -= ActualiserAffichage;
+    }
+}
