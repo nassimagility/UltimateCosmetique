@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using UltimateCosmetique.Client;
+using UltimateCosmetique.Client.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -14,5 +15,8 @@ builder.Services.AddScoped(sp =>
     {
         BaseAddress = new Uri("https://ultimatecosmetique.nassim-agility.workers.dev/")
     });
+
+// Service de gestion des langues arabe et français
+builder.Services.AddScoped<LanguageService>();
 
 await builder.Build().RunAsync();
