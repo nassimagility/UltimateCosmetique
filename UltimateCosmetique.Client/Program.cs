@@ -19,4 +19,7 @@ builder.Services.AddScoped(sp =>
 // Service de gestion des langues arabe et français
 builder.Services.AddScoped<LanguageService>();
 
+// Service de gestion du panier
+builder.Services.AddScoped<PanierService>();
+
 await builder.Build().RunAsync();
