@@ -1,31 +1,40 @@
 
 @page "/catalogue"
 @using System.Net.Http.Json
+@using System.Text.Json.Serialization
+@using Microsoft.AspNetCore.Components
+@implements IDisposable
 @inject HttpClient Http
+@inject UltimateCosmetique.Client.Services.LanguageService Language
 
-<PageTitle>Catalogue - ULTIMATE COSMÉTIQUE</PageTitle>
+<PageTitle>@Language.Text("Catalogue - ULTIMATE COSMÉTIQUE", "منتجات ULTIMATE COSMÉتيك")</PageTitle>
 
 <section class="catalog-page">
 
     <div class="catalog-heading">
-        <span>NOTRE SÉLECTION</span>
-        <h1>Nos produits cosmétiques</h1>
-        <p>Découvrez notre univers beauté et bien-être.</p>
+        <span>@Language.Text("NOTRE SÉLECTION", "اختياراتنا")</span>
+        <h1>@Language.Text("Nos produits cosmétiques", "منتجاتنا التجميلية")</h1>
+        <p>@Language.Text("Découvrez notre univers beauté et bien-être.", "اكتشفي عالم الجمال والعناية لدينا.")</p>
     </div>
 
     @if (chargement)
     {
-        <p class="catalog-message">Chargement des produits...</p>
+        <p class="catalog-message">
+            @Language.Text("Chargement des produits...", "جاري تحميل المنتجات...")
+        </p>
     }
     else if (!string.IsNullOrEmpty(erreur))
     {
         <p class="catalog-error">@erreur</p>
+        <button @onclick="ChargerCatalogue">
+            @Language.Text("Réessayer", "إعادة المحاولة")
+        </button>
     }
     else
     {
         <div class="catalog-search">
             <input type="search"
-                   placeholder="Rechercher un produit ou SKU..."
+                   placeholder="@Language.Text("Rechercher un produit ou SKU...", "ابحثي عن منتج أو رقم SKU...")"
                    @bind="recherche"
                    @bind:event="oninput" />
         </div>
@@ -33,111 +42,150 @@
         <div class="catalog-filters">
             <button class="@(categorieSelectionnee == 0 ? "filter-active" : "")"
                     @onclick="() => FiltrerCategorie(0)">
-                Toutes
+                @Language.Text("Toutes les catégories", "جميع الفئات")
             </button>
 
             @foreach (var categorie in categories)
             {
-                <button class="@(categorieSelectionnee == categorie.id ? "filter-active" : "")"
+                <button @key="categorie.id"
+                        class="@(categorieSelectionnee == categorie.id ? "filter-active" : "")"
                         @onclick="() => FiltrerCategorie(categorie.id)">
-                    @categorie.nom
+                    @NomCategorie(categorie)
                 </button>
             }
         </div>
 
         <p class="catalog-count">
-            @ProduitsFiltres.Count produit(s)
+            @ProduitsFiltres.Count
+            @Language.Text("produit(s) trouvé(s)", "منتج تم العثور عليه")
         </p>
-
-        <div class="products-grid">
-            @foreach (var produit in ProduitsFiltres)
-            {
-                <article class="product-card" @key="produit.id">
-                    <div class="product-image">
-                        @if (produit.prix_promotionnel.HasValue &&
-                             produit.prix_promotionnel.Value < produit.prix)
-                        {
-                            <span class="product-promo">PROMO</span>
-                        }
-
-                        <img src="@produit.image_url"
-                             alt="@produit.nom"
-                             loading="lazy" />
-                    </div>
-
-                    <div class="product-info">
-                        <span>@produit.categorie_nom</span>
-                        <h3>@produit.nom</h3>
-
-                        @if (!string.IsNullOrWhiteSpace(produit.description))
-                        {
-                            <p>@produit.description</p>
-                        }
-
-                        <div class="product-prices">
-                            @if (produit.prix_promotionnel.HasValue &&
-                                 produit.prix_promotionnel.Value < produit.prix)
-                            {
-                                <del>@produit.prix.ToString("N0") DA</del>
-                                <strong>@produit.prix_promotionnel.Value.ToString("N0") DA</strong>
-                            }
-                            else
-                            {
-                                <strong>@produit.prix.ToString("N0") DA</strong>
-                            }
-                        </div>
-
-                        <small>Réf. @produit.sku</small>
-                    </div>
-                </article>
-            }
-        </div>
 
         @if (ProduitsFiltres.Count == 0)
         {
-            <p class="catalog-message">Aucun produit trouvé.</p>
+            <p class="catalog-message">
+                @Language.Text("Aucun produit disponible pour le moment", "لا توجد منتجات متاحة حالياً")
+            </p>
+        }
+        else
+        {
+            <div class="products-grid">
+                @foreach (var produit in ProduitsFiltres)
+                {
+                    <article class="product-card" @key="produit.id">
+                        <div class="product-image">
+                            @if (produit.PrixPromotionnel.HasValue &&
+                                 produit.PrixPromotionnel.Value < produit.Prix)
+                            {
+                                <span class="product-promo">
+                                    @Language.Text("PROMO", "تخفيض")
+                                </span>
+                            }
+
+                            <img src="@produit.ImageUrl"
+                                 alt="@NomProduit(produit)"
+                                 loading="lazy" />
+                        </div>
+
+                        <div class="product-info">
+                            <span>@NomCategorieParId(produit.CategorieId, produit.CategorieNom)</span>
+                            <h3>@NomProduit(produit)</h3>
+
+                            @if (!string.IsNullOrWhiteSpace(DescriptionProduit(produit)))
+                            {
+                                <p>@DescriptionProduit(produit)</p>
+                            }
+
+                            <div class="product-prices">
+                                @if (produit.PrixPromotionnel.HasValue &&
+                                     produit.PrixPromotionnel.Value < produit.Prix)
+                                {
+                                    <del>@produit.Prix.ToString("N0") DA</del>
+                                    <strong>@produit.PrixPromotionnel.Value.ToString("N0") DA</strong>
+                                }
+                                else
+                                {
+                                    <strong>@produit.Prix.ToString("N0") DA</strong>
+                                }
+                            </div>
+
+                            <small>@Language.Text("Réf.", "المرجع") @produit.Sku</small>
+
+                            @if (produit.Stock > 0)
+                            {
+                                <small>@Language.Text("Disponible", "متوفر")</small>
+                            }
+                            else
+                            {
+                                <small>@Language.Text("Rupture de stock", "نفد المخزون")</small>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
         }
     }
-
 </section>
 
 @code {
-    private List<Produit> produits = new();
-    private List<Categorie> categories = new();
+    private List<ProduitDto> produits = new();
+    private List<CategorieDto> categories = new();
 
     private bool chargement = true;
     private string erreur = "";
     private string recherche = "";
     private int categorieSelectionnee = 0;
 
-    private List<Produit> ProduitsFiltres =>
+    private List<ProduitDto> ProduitsFiltres =>
         produits.Where(p =>
-            (categorieSelectionnee == 0 || p.categorie_id == categorieSelectionnee)
+            (categorieSelectionnee == 0 || p.CategorieId == categorieSelectionnee)
             &&
             (string.IsNullOrWhiteSpace(recherche)
-             || (p.nom?.Contains(recherche, StringComparison.OrdinalIgnoreCase) ?? false)
-             || (p.sku?.Contains(recherche, StringComparison.OrdinalIgnoreCase) ?? false))
+             || (p.Nom?.Contains(recherche, StringComparison.OrdinalIgnoreCase) ?? false)
+             || NomProduit(p).Contains(recherche, StringComparison.OrdinalIgnoreCase)
+             || (p.Description?.Contains(recherche, StringComparison.OrdinalIgnoreCase) ?? false)
+             || DescriptionProduit(p).Contains(recherche, StringComparison.OrdinalIgnoreCase)
+             || (p.Sku?.Contains(recherche, StringComparison.OrdinalIgnoreCase) ?? false))
         ).ToList();
 
     protected override async Task OnInitializedAsync()
     {
+        Language.OnChange += ActualiserAffichage;
+        await ChargerCatalogue();
+    }
+
+    private void ActualiserAffichage()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ChargerCatalogue()
+    {
+        chargement = true;
+        erreur = "";
+
         try
         {
             var resultatProduits =
                 await Http.GetFromJsonAsync<ReponseProduits>("api/produits");
 
-            if (resultatProduits?.success == true)
-                produits = resultatProduits.produits ?? new();
-
             var resultatCategories =
                 await Http.GetFromJsonAsync<ReponseCategories>("api/categories");
 
+            if (resultatProduits?.success == true)
+                produits = resultatProduits.produits ?? new();
+            else
+                produits = new();
+
             if (resultatCategories?.success == true)
                 categories = resultatCategories.categories ?? new();
+            else
+                categories = new();
         }
         catch (Exception ex)
         {
-            erreur = "Impossible de charger le catalogue. " + ex.Message;
+            erreur = Language.Text(
+                "Impossible de charger le catalogue. Vérifie ta connexion Internet. Détail : ",
+                "تعذر تحميل المنتجات. تحقق من اتصال الإنترنت. التفاصيل: ") + ex.Message;
         }
         finally
         {
@@ -150,34 +198,133 @@
         categorieSelectionnee = id;
     }
 
+    private string NomCategorie(CategorieDto categorie)
+    {
+        return NomCategorieParId(categorie.Id, categorie.Nom);
+    }
+
+    private string NomCategorieParId(int id, string? nomOriginal)
+    {
+        if (!Language.IsArabic)
+            return nomOriginal ?? "";
+
+        return id switch
+        {
+            1 => "المكياج",
+            2 => "العناية بالجسم",
+            3 => "منتجات الأطفال",
+            4 => "العناية بالشعر",
+            5 => "العطور",
+            6 => "العناية بالوجه",
+            7 => "منتجات الرجال",
+            8 => "الزيوت الأساسية",
+            9 => "المكملات الغذائية",
+            10 => "منتجات المنزل",
+            _ => nomOriginal ?? ""
+        };
+    }
+
+    private string NomProduit(ProduitDto produit)
+    {
+        if (!Language.IsArabic)
+            return produit.Nom ?? "";
+
+        return produit.Sku switch
+        {
+            "343" => "معجون الأسنان وايت +",
+            "214" => "ألتيميت كالم نهار",
+            "215" => "ألتيميت كالم ليل",
+            "5511" => "مجموعة تنشيط نمو الشعر",
+            "5509" => "مجموعة ديتوكس للشعر",
+            "5508" => "مجموعة خالية من الكبريتات",
+            "5507" => "مجموعة أرجان بريميوم 2",
+            "5505" => "مجموعة أرجان بريميوم 1",
+            "5500" => "مجموعة مضادة لتساقط الشعر",
+            "353" => "مزيل العرق رول أون بالفانيليا",
+            _ => produit.Nom ?? ""
+        };
+    }
+
+    private string DescriptionProduit(ProduitDto produit)
+    {
+        if (!Language.IsArabic)
+            return produit.Description ?? "";
+
+        return produit.Sku switch
+        {
+            "343" => "معجون أسنان، 100 مل",
+            "214" => "جل لتخفيف الألم",
+            "215" => "جل لتخفيف الألم",
+            "353" => "مزيل عرق، 50 مل",
+            _ => produit.Description ?? ""
+        };
+    }
+
+    public void Dispose()
+    {
+        Language.OnChange -= ActualiserAffichage;
+    }
+
     public class ReponseProduits
     {
         public bool success { get; set; }
-        public List<Produit>? produits { get; set; }
+
+        [JsonPropertyName("produits")]
+        public List<ProduitDto>? produits { get; set; }
     }
 
     public class ReponseCategories
     {
         public bool success { get; set; }
-        public List<Categorie>? categories { get; set; }
+
+        [JsonPropertyName("categories")]
+        public List<CategorieDto>? categories { get; set; }
     }
 
-    public class Produit
+    public class ProduitDto
     {
         public int id { get; set; }
-        public int categorie_id { get; set; }
-        public string? categorie_nom { get; set; }
-        public string? nom { get; set; }
-        public string? description { get; set; }
-        public decimal prix { get; set; }
-        public decimal? prix_promotionnel { get; set; }
-        public string? image_url { get; set; }
-        public string? sku { get; set; }
+
+        [JsonPropertyName("categorie_id")]
+        public int CategorieId { get; set; }
+
+        [JsonPropertyName("categorie_nom")]
+        public string CategorieNom { get; set; } = "";
+
+        [JsonPropertyName("nom")]
+        public string? Nom { get; set; }
+
+        [JsonPropertyName("description")]
+        public string? Description { get; set; }
+
+        [JsonPropertyName("prix")]
+        public decimal Prix { get; set; }
+
+        [JsonPropertyName("prix_promotionnel")]
+        public decimal? PrixPromotionnel { get; set; }
+
+        [JsonPropertyName("stock")]
+        public int Stock { get; set; }
+
+        [JsonPropertyName("image_url")]
+        public string? ImageUrl { get; set; }
+
+        [JsonPropertyName("sku")]
+        public string? Sku { get; set; }
     }
 
-    public class Categorie
+    public class CategorieDto
     {
         public int id { get; set; }
-        public string? nom { get; set; }
+
+        [JsonPropertyName("nom")]
+        public string Nom { get; set; } = "";
+
+        [JsonIgnore]
+        public int Id
+        {
+            get => id;
+            set => id = value;
+        }
     }
 }
