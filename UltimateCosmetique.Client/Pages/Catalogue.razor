@@ -267,7 +267,20 @@
             _ => produit.Description ?? ""
         };
     }
-
+private async Task AjouterAuPanier(ProduitDto produit)
+{
+    await Panier.AjouterAsync(
+        new PanierService.ArticlePanier
+        {
+            ProduitId = produit.id,
+            Nom = NomProduit(produit),
+            SKU = produit.Sku ?? "",
+            ImageUrl = produit.ImageUrl,
+            Prix = produit.Prix,
+            PrixPromotionnel = produit.PrixPromotionnel,
+            Quantite = 1
+        });
+}
     public void Dispose()
     {
         Language.OnChange -= ActualiserAffichage;
