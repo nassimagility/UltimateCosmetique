@@ -16,3 +16,14 @@ window.ultimateLanguage = {
         document.body.dir = isArabic ? "rtl" : "ltr";
     }
 };
+
+window.ultimateCart = {
+    get: function () {
+        return localStorage.getItem("ultimate-panier");
+    },
+
+    set: function (json) {
+        localStorage.setItem("ultimate-panier", json);
+    }
+};
+
