@@ -4,6 +4,7 @@
 @using System.Collections.Generic
 @using System.Linq
 @using System.Threading.Tasks
+@using System.Text.Json.Serialization
 @inject HttpClient Http
 
 <PageTitle>Administration - Ultimate Cosmétique</PageTitle>
@@ -79,14 +80,15 @@
 
         <section class="menu-grid">
 
-            <button class="menu-card selected" @onclick="AfficherCommandes">
+            <button class="menu-card @(afficherCommandes ? "selected" : "")"
+                    @onclick="AfficherCommandes">
                 <span class="menu-icon">📦</span>
                 <strong>Commandes</strong>
                 <small>Consulter les commandes</small>
             </button>
 
-            <button class="menu-card"
-                    @onclick='() => FonctionBientotDisponible("Produits")'>
+            <button class="menu-card @(afficherProduits ? "selected" : "")"
+                    @onclick="AfficherProduits">
                 <span class="menu-icon">🧴</span>
                 <strong>Produits</strong>
                 <small>Ajouter et modifier</small>
@@ -182,6 +184,191 @@
             </section>
         }
 
+        @if (afficherProduits)
+        {
+            <section class="products-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h3>Gestion des produits</h3>
+                        <p>@produits.Count produit(s) enregistré(s), actifs et désactivés.</p>
+                    </div>
+
+                    <button class="primary-button add-button"
+                            @onclick="NouveauProduit">
+                        + Ajouter un produit
+                    </button>
+                </div>
+
+                @if (chargementProduits)
+                {
+                    <p class="empty-message">Chargement des produits...</p>
+                }
+                else
+                {
+                    @if (afficherFormulaireProduit)
+                    {
+                        <div class="product-form">
+                            <h3>@(modeModification ? "Modifier le produit" : "Ajouter un produit")</h3>
+
+                            <label>Nom du produit *</label>
+                            <input class="admin-input"
+                                   @bind="produitForm.nom"
+                                   placeholder="Nom du produit" />
+
+                            <label>Catégorie</label>
+                            <select class="admin-input" @bind="categorieSelectionnee">
+                                <option value="">Sans catégorie</option>
+                                @foreach (var categorie in categories)
+                                {
+                                    <option value="@categorie.id">@categorie.nom</option>
+                                }
+                            </select>
+
+                            <label>Description</label>
+                            <textarea class="admin-input"
+                                      @bind="produitForm.description"
+                                      placeholder="Description du produit"></textarea>
+
+                            <div class="form-grid">
+                                <div>
+                                    <label>Prix normal (DA) *</label>
+                                    <input class="admin-input"
+                                           type="number"
+                                           min="0"
+                                           step="0.01"
+                                           @bind="produitForm.prix" />
+                                </div>
+
+                                <div>
+                                    <label>Prix promotionnel (DA)</label>
+                                    <input class="admin-input"
+                                           type="number"
+                                           min="0"
+                                           step="0.01"
+                                           @bind="produitForm.prix_promotionnel" />
+                                </div>
+
+                                <div>
+                                    <label>Stock *</label>
+                                    <input class="admin-input"
+                                           type="number"
+                                           min="0"
+                                           @bind="produitForm.stock" />
+                                </div>
+
+                                <div>
+                                    <label>Référence SKU</label>
+                                    <input class="admin-input"
+                                           @bind="produitForm.sku"
+                                           placeholder="SKU du produit" />
+                                </div>
+                            </div>
+
+                            <label>Adresse de l'image (URL)</label>
+                            <input class="admin-input"
+                                   @bind="produitForm.image_url"
+                                   placeholder="https://..." />
+
+                            <label class="checkbox-label">
+                                <input type="checkbox" @bind="produitActif" />
+                                Produit actif sur le catalogue public
+                            </label>
+
+                            <div class="form-actions">
+                                <button class="primary-button"
+                                        @onclick="EnregistrerProduit"
+                                        disabled="@chargementEnregistrement">
+                                    @(chargementEnregistrement ? "Enregistrement..." : "Enregistrer")
+                                </button>
+
+                                <button class="cancel-button"
+                                        @onclick="AnnulerFormulaire">
+                                    Annuler
+                                </button>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="product-list-heading">
+                        <h4>Catalogue des produits</h4>
+
+                        <input class="search-input"
+                               placeholder="Rechercher un produit..."
+                               @bind="rechercheProduit"
+                               @bind:event="oninput" />
+                    </div>
+
+                    @if (!ProduitsFiltres.Any())
+                    {
+                        <p class="empty-message">Aucun produit trouvé.</p>
+                    }
+
+                    <div class="products-grid">
+                        @foreach (var produit in ProduitsFiltres)
+                        {
+                            <article class="product-card">
+
+                                @if (!string.IsNullOrWhiteSpace(produit.image_url))
+                                {
+                                    <img src="@produit.image_url"
+                                         alt="@produit.nom"
+                                         class="product-image" />
+                                }
+                                else
+                                {
+                                    <div class="product-image-placeholder">🧴</div>
+                                }
+
+                                <div class="product-details">
+                                    <div class="product-heading">
+                                        <h4>@produit.nom</h4>
+                                        <span class="product-status @(produit.actif == 1 ? "active" : "inactive")">
+                                            @(produit.actif == 1 ? "Actif" : "Désactivé")
+                                        </span>
+                                    </div>
+
+                                    <p class="product-category">
+                                        @(produit.categorie_nom ?? "Sans catégorie")
+                                    </p>
+
+                                    <p class="product-description">@produit.description</p>
+
+                                    <p><b>Prix :</b> @produit.prix.ToString("N0") DA</p>
+
+                                    @if (produit.prix_promotionnel.HasValue &&
+                                         produit.prix_promotionnel.Value > 0)
+                                    {
+                                        <p class="promotion-price">
+                                            Promotion : @produit.prix_promotionnel.Value.ToString("N0") DA
+                                        </p>
+                                    }
+
+                                    <p><b>Stock :</b> @produit.stock</p>
+                                    <p><b>SKU :</b> @(produit.sku ?? "—")</p>
+
+                                    <div class="product-actions">
+                                        <button class="edit-button"
+                                                @onclick="() => ModifierProduit(produit)">
+                                            Modifier
+                                        </button>
+
+                                        @if (produit.actif == 1)
+                                        {
+                                            <button class="delete-button"
+                                                    @onclick="() => DesactiverProduit(produit.id)">
+                                                Désactiver
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+        }
+
         @if (!string.IsNullOrWhiteSpace(notificationMenu))
         {
             <div class="info-message">
@@ -209,7 +396,10 @@
 
     .admin-header,
     .welcome,
-    .commande-heading {
+    .commande-heading,
+    .section-heading,
+    .product-heading,
+    .product-list-heading {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -251,15 +441,24 @@
         display: block;
         width: 100%;
         box-sizing: border-box;
-        padding: 14px;
-        margin: 15px 0;
+        padding: 12px;
+        margin: 8px 0 16px;
         border: 1px solid #ddd;
         border-radius: 9px;
+        background: white;
+    }
+
+    textarea.admin-input {
+        min-height: 90px;
+        resize: vertical;
     }
 
     .primary-button,
     .refresh-button,
-    .logout-button {
+    .logout-button,
+    .cancel-button,
+    .edit-button,
+    .delete-button {
         border: none;
         border-radius: 9px;
         padding: 12px 20px;
@@ -271,6 +470,11 @@
         color: white;
         width: 100%;
     }
+
+        .primary-button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
 
     .refresh-button {
         background: #f4ead7;
@@ -360,7 +564,8 @@
         color: #888;
     }
 
-    .orders-section {
+    .orders-section,
+    .products-section {
         margin-top: 35px;
     }
 
@@ -397,6 +602,184 @@
         margin-top: 15px;
     }
 
+    .section-heading {
+        margin-bottom: 20px;
+    }
+
+        .section-heading h3 {
+            margin-bottom: 5px;
+        }
+
+        .section-heading p {
+            color: #777;
+            margin-top: 0;
+        }
+
+    .add-button {
+        width: auto;
+    }
+
+    .product-form {
+        padding: 22px;
+        border: 1px solid #e5dfd3;
+        border-radius: 13px;
+        margin: 20px 0 30px;
+        background: #fffdf9;
+    }
+
+        .product-form h3 {
+            color: #a17a39;
+            margin-top: 0;
+        }
+
+        .product-form label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .checkbox-label {
+        display: flex !important;
+        align-items: center;
+        gap: 10px;
+        margin: 10px 0 20px;
+    }
+
+        .checkbox-label input {
+            width: 18px;
+            height: 18px;
+        }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+        .form-actions .primary-button {
+            width: auto;
+        }
+
+    .cancel-button {
+        background: #eee;
+        color: #444;
+    }
+
+    .product-list-heading {
+        margin: 25px 0 15px;
+    }
+
+        .product-list-heading h4 {
+            margin: 0;
+        }
+
+    .search-input {
+        max-width: 300px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px;
+        border: 1px solid #ddd;
+        border-radius: 9px;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 18px;
+    }
+
+    .product-card {
+        border: 1px solid #e5dfd3;
+        border-radius: 13px;
+        overflow: hidden;
+        background: white;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 190px;
+        object-fit: contain;
+        background: #fafafa;
+    }
+
+    .product-image-placeholder {
+        height: 190px;
+        display: grid;
+        place-items: center;
+        font-size: 55px;
+        background: #faf7f1;
+    }
+
+    .product-details {
+        padding: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .product-heading {
+        align-items: flex-start;
+    }
+
+        .product-heading h4 {
+            margin: 0;
+            color: #805c25;
+        }
+
+    .product-status {
+        font-size: 12px;
+        border-radius: 15px;
+        padding: 5px 9px;
+        white-space: nowrap;
+    }
+
+        .product-status.active {
+            color: #176b38;
+            background: #e5f5e9;
+        }
+
+        .product-status.inactive {
+            color: #a22;
+            background: #fdeaea;
+        }
+
+    .product-category {
+        color: #888;
+        font-size: 13px;
+    }
+
+    .product-description {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .promotion-price {
+        color: #c62828;
+        font-weight: bold;
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+    .edit-button {
+        background: #f4ead7;
+        color: #805c25;
+        flex: 1;
+    }
+
+    .delete-button {
+        background: #fae7e7;
+        color: #b3261e;
+        flex: 1;
+    }
+
     @@media (max-width: 600px) {
         .admin-container {
             padding: 12px;
@@ -405,19 +788,70 @@
         .admin-header h1 {
             font-size: 20px;
         }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .add-button {
+            width: 100%;
+        }
+
+        .product-list-heading {
+            align-items: stretch;
+        }
+
+        .search-input {
+            max-width: none;
+        }
     }
 </style>
 
 @code {
+    private const string ApiBase =
+        "https://ultimatecosmetique.nassim-agility.workers.dev";
+
     private string cleAdmin = "";
     private string message = "";
     private string notificationMenu = "";
+    private string rechercheProduit = "";
+    private string categorieSelectionnee = "";
 
     private bool connecte = false;
     private bool chargement = false;
+    private bool chargementProduits = false;
+    private bool chargementEnregistrement = false;
     private bool afficherCommandes = true;
+    private bool afficherProduits = false;
+    private bool afficherFormulaireProduit = false;
+    private bool modeModification = false;
+    private bool produitActif = true;
+
+    private int produitIdModification = 0;
 
     private List<CommandeAdmin> commandes = new();
+    private List<ProduitAdmin> produits = new();
+    private List<CategorieAdmin> categories = new();
+
+    private ProduitForm produitForm = new();
+
+    private IEnumerable<ProduitAdmin> ProduitsFiltres =>
+        produits.Where(p =>
+            string.IsNullOrWhiteSpace(rechercheProduit) ||
+            (p.nom ?? "").Contains(
+                rechercheProduit,
+                StringComparison.OrdinalIgnoreCase) ||
+            (p.sku ?? "").Contains(
+                rechercheProduit,
+                StringComparison.OrdinalIgnoreCase));
+
+    private HttpRequestMessage CreerRequete(HttpMethod methode, string url)
+    {
+        var requete = new HttpRequestMessage(methode, url);
+        requete.Headers.Add("X-Admin-Key", cleAdmin);
+        return requete;
+    }
 
     private async Task ChargerCommandes()
     {
@@ -426,27 +860,39 @@
 
         try
         {
-            Http.DefaultRequestHeaders.Remove("X-Admin-Key");
-            Http.DefaultRequestHeaders.Add("X-Admin-Key", cleAdmin);
+            using var requete = CreerRequete(
+                HttpMethod.Get,
+                $"{ApiBase}/api/admin/commandes");
 
-            var resultat = await Http.GetFromJsonAsync<ReponseAdmin>(
-                "https://ultimatecosmetique.nassim-agility.workers.dev/api/admin/commandes");
+            using var reponse = await Http.SendAsync(requete);
+
+            if (!reponse.IsSuccessStatusCode)
+            {
+                message = "Clé incorrecte ou accès administrateur refusé.";
+                connecte = false;
+                return;
+            }
+
+            var resultat =
+                await reponse.Content.ReadFromJsonAsync<ReponseAdmin>();
 
             if (resultat?.success == true)
             {
                 commandes = resultat.commandes ?? new();
                 connecte = true;
                 afficherCommandes = true;
+                afficherProduits = false;
                 notificationMenu = "";
             }
             else
             {
                 message = "Impossible de charger les commandes.";
+                connecte = false;
             }
         }
         catch
         {
-            message = "Clé incorrecte ou erreur de connexion au serveur.";
+            message = "Erreur de connexion au serveur.";
             connecte = false;
         }
         finally
@@ -458,31 +904,363 @@
     private void AfficherCommandes()
     {
         afficherCommandes = true;
+        afficherProduits = false;
+        afficherFormulaireProduit = false;
         notificationMenu = "";
+        message = "";
+    }
+
+    private async Task AfficherProduits()
+    {
+        afficherCommandes = false;
+        afficherProduits = true;
+        afficherFormulaireProduit = false;
+        notificationMenu = "";
+        message = "";
+
+        await ChargerProduits();
+    }
+
+    private async Task ChargerProduits()
+    {
+        chargementProduits = true;
+        message = "";
+
+        try
+        {
+            using var requete = CreerRequete(
+                HttpMethod.Get,
+                $"{ApiBase}/api/admin/produits");
+
+            using var reponse = await Http.SendAsync(requete);
+
+            if (!reponse.IsSuccessStatusCode)
+            {
+                message = "Impossible de récupérer les produits.";
+                return;
+            }
+
+            var resultat =
+                await reponse.Content.ReadFromJsonAsync<ReponseProduits>();
+
+            if (resultat?.success == true)
+            {
+                produits = resultat.produits ?? new();
+            }
+            else
+            {
+                message = "Le serveur n'a pas pu charger les produits.";
+            }
+
+            var categoriesResultat =
+                await Http.GetFromJsonAsync<ReponseCategories>(
+                    $"{ApiBase}/api/categories");
+
+            if (categoriesResultat?.success == true)
+            {
+                categories = categoriesResultat.categories ?? new();
+            }
+        }
+        catch
+        {
+            message = "Erreur pendant le chargement des produits.";
+        }
+        finally
+        {
+            chargementProduits = false;
+        }
+    }
+
+    private void NouveauProduit()
+    {
+        produitForm = new ProduitForm();
+        produitIdModification = 0;
+        categorieSelectionnee = "";
+        produitActif = true;
+        modeModification = false;
+        afficherFormulaireProduit = true;
+        message = "";
+    }
+
+    private void ModifierProduit(ProduitAdmin produit)
+    {
+        produitIdModification = produit.id;
+        produitForm = new ProduitForm
+        {
+            nom = produit.nom ?? "",
+            description = produit.description ?? "",
+            prix = produit.prix,
+            prix_promotionnel = produit.prix_promotionnel,
+            stock = produit.stock,
+            image_url = produit.image_url ?? "",
+            sku = produit.sku ?? ""
+        };
+
+        categorieSelectionnee =
+            produit.categorie_id?.ToString() ?? "";
+
+        produitActif = produit.actif == 1;
+        modeModification = true;
+        afficherFormulaireProduit = true;
+        message = "";
+    }
+
+    private async Task EnregistrerProduit()
+    {
+        message = "";
+
+        if (string.IsNullOrWhiteSpace(produitForm.nom))
+        {
+            message = "Le nom du produit est obligatoire.";
+            return;
+        }
+
+        if (produitForm.prix < 0 || produitForm.stock < 0)
+        {
+            message = "Le prix et le stock doivent être positifs ou nuls.";
+            return;
+        }
+
+        if (produitForm.prix_promotionnel.HasValue &&
+            (produitForm.prix_promotionnel.Value <= 0 ||
+             produitForm.prix_promotionnel.Value > produitForm.prix))
+        {
+            message = "Le prix promotionnel doit être inférieur ou égal au prix normal.";
+            return;
+        }
+
+        int? categorieId = null;
+
+        if (!string.IsNullOrWhiteSpace(categorieSelectionnee))
+        {
+            if (!int.TryParse(categorieSelectionnee, out int valeurCategorie))
+            {
+                message = "Catégorie invalide.";
+                return;
+            }
+
+            categorieId = valeurCategorie;
+        }
+
+        var donnees = new ProduitPayload
+        {
+            categorie_id = categorieId,
+            nom = produitForm.nom.Trim(),
+            description = produitForm.description,
+            prix = produitForm.prix,
+            prix_promotionnel = produitForm.prix_promotionnel,
+            stock = produitForm.stock,
+            image_url = produitForm.image_url,
+            sku = produitForm.sku,
+            actif = produitActif ? 1 : 0
+        };
+
+        chargementEnregistrement = true;
+
+        try
+        {
+            var methode = modeModification
+                ? HttpMethod.Put
+                : HttpMethod.Post;
+
+            var url = modeModification
+                ? $"{ApiBase}/api/admin/produits/{produitIdModification}"
+                : $"{ApiBase}/api/admin/produits";
+
+            using var requete = CreerRequete(methode, url);
+            requete.Content = JsonContent.Create(donnees);
+
+            using var reponse = await Http.SendAsync(requete);
+
+            var resultat =
+                await reponse.Content.ReadFromJsonAsync<ReponseSimple>();
+
+            if (reponse.IsSuccessStatusCode && resultat?.success == true)
+            {
+                notificationMenu = resultat.message ??
+                    "Produit enregistré avec succès.";
+
+                afficherFormulaireProduit = false;
+                await ChargerProduits();
+            }
+            else
+            {
+                message = resultat?.message ??
+                    "Impossible d'enregistrer le produit.";
+            }
+        }
+        catch
+        {
+            message = "Erreur pendant l'enregistrement du produit.";
+        }
+        finally
+        {
+            chargementEnregistrement = false;
+        }
+    }
+
+    private async Task DesactiverProduit(int id)
+    {
+        bool confirme = await DemanderConfirmationDesactivation();
+
+        if (!confirme)
+            return;
+
+        message = "";
+
+        try
+        {
+            using var requete = CreerRequete(
+                HttpMethod.Delete,
+                $"{ApiBase}/api/admin/produits/{id}");
+
+            using var reponse = await Http.SendAsync(requete);
+
+            var resultat =
+                await reponse.Content.ReadFromJsonAsync<ReponseSimple>();
+
+            if (reponse.IsSuccessStatusCode && resultat?.success == true)
+            {
+                notificationMenu = resultat.message ??
+                    "Produit désactivé.";
+
+                await ChargerProduits();
+            }
+            else
+            {
+                message = resultat?.message ??
+                    "Impossible de désactiver ce produit.";
+            }
+        }
+        catch
+        {
+            message = "Erreur pendant la désactivation du produit.";
+        }
+    }
+
+    private async Task<bool> DemanderConfirmationDesactivation()
+    {
+        // La confirmation sera remplacée par une boîte de dialogue dédiée.
+        // Pour éviter toute désactivation accidentelle, cette action est annulée.
+        return false;
+    }
+
+    private void AnnulerFormulaire()
+    {
+        afficherFormulaireProduit = false;
+        produitForm = new ProduitForm();
+        message = "";
     }
 
     private void FonctionBientotDisponible(string nom)
     {
         afficherCommandes = false;
-        notificationMenu = $"Le module {nom} sera connecté à la base de données dans une prochaine étape.";
+        afficherProduits = false;
+        afficherFormulaireProduit = false;
+        notificationMenu =
+            $"Le module {nom} sera connecté à la base de données dans une prochaine étape.";
     }
 
     private void Deconnexion()
     {
-        Http.DefaultRequestHeaders.Remove("X-Admin-Key");
-
         cleAdmin = "";
         commandes.Clear();
+        produits.Clear();
+        categories.Clear();
+
         connecte = false;
         afficherCommandes = true;
+        afficherProduits = false;
+        afficherFormulaireProduit = false;
+
         notificationMenu = "";
         message = "";
+    }
+
+    public class ReponseSimple
+    {
+        public bool success { get; set; }
+        public string? message { get; set; }
     }
 
     public class ReponseAdmin
     {
         public bool success { get; set; }
         public List<CommandeAdmin> commandes { get; set; } = new();
+    }
+
+    public class ReponseProduits
+    {
+        public bool success { get; set; }
+        public List<ProduitAdmin> produits { get; set; } = new();
+    }
+
+    public class ReponseCategories
+    {
+        public bool success { get; set; }
+        public List<CategorieAdmin> categories { get; set; } = new();
+    }
+
+    public class CategorieAdmin
+    {
+        public int id { get; set; }
+        public string nom { get; set; } = "";
+    }
+
+    public class ProduitAdmin
+    {
+        public int id { get; set; }
+        public int? categorie_id { get; set; }
+        public string? categorie_nom { get; set; }
+        public string? nom { get; set; }
+        public string? description { get; set; }
+        public decimal prix { get; set; }
+        public decimal? prix_promotionnel { get; set; }
+        public int stock { get; set; }
+        public string? image_url { get; set; }
+        public string? sku { get; set; }
+        public int actif { get; set; }
+    }
+
+    public class ProduitForm
+    {
+        public string nom { get; set; } = "";
+        public string description { get; set; } = "";
+        public decimal prix { get; set; }
+        public decimal? prix_promotionnel { get; set; }
+        public int stock { get; set; } = 0;
+        public string image_url { get; set; } = "";
+        public string sku { get; set; } = "";
+    }
+
+    public class ProduitPayload
+    {
+        [JsonPropertyName("categorie_id")]
+        public int? categorie_id { get; set; }
+
+        [JsonPropertyName("nom")]
+        public string nom { get; set; } = "";
+
+        [JsonPropertyName("description")]
+        public string description { get; set; } = "";
+
+        [JsonPropertyName("prix")]
+        public decimal prix { get; set; }
+
+        [JsonPropertyName("prix_promotionnel")]
+        public decimal? prix_promotionnel { get; set; }
+
+        [JsonPropertyName("stock")]
+        public int stock { get; set; }
+
+        [JsonPropertyName("image_url")]
+        public string image_url { get; set; } = "";
+
+        [JsonPropertyName("sku")]
+        public string sku { get; set; } = "";
+
+        [JsonPropertyName("actif")]
+        public int actif { get; set; }
     }
 
     public class CommandeAdmin
