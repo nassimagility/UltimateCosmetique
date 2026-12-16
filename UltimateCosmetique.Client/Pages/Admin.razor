@@ -1,126 +1,280 @@
 ﻿@page "/admin"
 @using System.Net.Http
 @using System.Net.Http.Json
-@using System.Net.Http.Headers
 @using System.Collections.Generic
+@using System.Linq
 @using System.Threading.Tasks
 @inject HttpClient Http
 
 <PageTitle>Administration - Ultimate Cosmétique</PageTitle>
 
 <div class="admin-container">
-    <div class="admin-card">
-        <h2>ULTIMATE COSMÉTIQUE</h2>
-        <h3>Espace administration</h3>
-        <p>Connectez-vous pour consulter les commandes.</p>
 
-        @if (!connecte)
+    <header class="admin-header">
+        <div>
+            <h1>ULTIMATE <span>COSMÉTIQUE</span></h1>
+            <p>Espace administration</p>
+        </div>
+
+        @if (connecte)
         {
+            <button class="logout-button" @onclick="Deconnexion">
+                Déconnexion
+            </button>
+        }
+    </header>
+
+    @if (!connecte)
+    {
+        <section class="login-card">
+            <h2>Connexion administrateur</h2>
+            <p>Connectez-vous pour gérer votre boutique.</p>
+
             <input type="password"
                    @bind="cleAdmin"
+                   @bind:event="oninput"
                    placeholder="Clé administrateur"
                    class="admin-input" />
 
-            <button @onclick="ChargerCommandes"
-                    disabled="@chargement"
-                    class="admin-button">
+            <button class="primary-button"
+                    @onclick="ChargerCommandes"
+                    disabled="@chargement">
                 @(chargement ? "Connexion..." : "Se connecter")
             </button>
-        }
-        else
-        {
-            <p class="success">Connexion administrateur réussie.</p>
+        </section>
+    }
+    else
+    {
+        <section class="welcome">
+            <div>
+                <h2>Tableau de bord</h2>
+                <p>Bienvenue dans votre espace de gestion.</p>
+            </div>
 
-            <button @onclick="ChargerCommandes"
-                    class="admin-button">
-                Actualiser les commandes
+            <button class="refresh-button"
+                    @onclick="ChargerCommandes"
+                    disabled="@chargement">
+                ↻ Actualiser
+            </button>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span>Commandes reçues</span>
+                <strong>@commandes.Count</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Commandes en attente</span>
+                <strong>@commandes.Count(c => c.statut == "en_attente")</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Montant des commandes</span>
+                <strong>@commandes.Sum(c => c.montant_total).ToString("N0") DA</strong>
+            </div>
+        </section>
+
+        <h3 class="section-title">Gestion de la boutique</h3>
+
+        <section class="menu-grid">
+
+            <button class="menu-card selected" @onclick="AfficherCommandes">
+                <span class="menu-icon">📦</span>
+                <strong>Commandes</strong>
+                <small>Consulter les commandes</small>
             </button>
 
-            <button @onclick="Deconnexion"
-                    class="logout-button">
-                Déconnexion
+            <button class="menu-card"
+                    @onclick='() => FonctionBientotDisponible("Produits")'>
+                <span class="menu-icon">🧴</span>
+                <strong>Produits</strong>
+                <small>Ajouter et modifier</small>
             </button>
 
-            <h3>Commandes reçues : @commandes.Count</h3>
+            <button class="menu-card"
+                    @onclick='() => FonctionBientotDisponible("Catégories")'>
+                <span class="menu-icon">🗂️</span>
+                <strong>Catégories</strong>
+                <small>Gérer les catégories</small>
+            </button>
 
-            @foreach (var commande in commandes)
-            {
-                <div class="commande-card">
-                    <h4>@commande.reference</h4>
-                    <p><b>Client :</b> @commande.prenom @commande.nom</p>
-                    <p><b>Téléphone :</b> @commande.telephone</p>
-                    <p><b>Adresse :</b> @commande.adresse</p>
-                    <p><b>Wilaya :</b> @commande.wilaya</p>
-                    <p><b>Commune :</b> @commande.commune</p>
-                    <p><b>Montant :</b> @commande.montant_total DA</p>
-                    <p><b>Livraison :</b> @commande.frais_livraison DA</p>
-                    <p><b>Statut :</b> @commande.statut</p>
-                    <p><b>Paiement :</b> @commande.statut_paiement</p>
-                    <p><b>Date :</b> @commande.date_commande</p>
-                    <p><b>Note :</b> @commande.note_client</p>
+            <button class="menu-card"
+                    @onclick='() => FonctionBientotDisponible("Stock")'>
+                <span class="menu-icon">🏷️</span>
+                <strong>Stock</strong>
+                <small>Gérer les quantités</small>
+            </button>
 
-                    <h5>Produits commandés</h5>
+            <button class="menu-card"
+                    @onclick='() => FonctionBientotDisponible("Promotions")'>
+                <span class="menu-icon">🎁</span>
+                <strong>Promotions</strong>
+                <small>Gérer les réductions</small>
+            </button>
 
-                    @foreach (var article in commande.articles)
-                    {
-                        <p>
-                            @article.produit —
-                            Quantité : @article.quantite —
-                            @article.prix_unitaire DA
-                        </p>
-                    }
-                </div>
-            }
-        }
+            <button class="menu-card"
+                    @onclick='() => FonctionBientotDisponible("Clients")'>
+                <span class="menu-icon">👥</span>
+                <strong>Clients</strong>
+                <small>Consulter les clients</small>
+            </button>
 
-        @if (!string.IsNullOrWhiteSpace(message))
+            <button class="menu-card"
+                    @onclick='() => FonctionBientotDisponible("Statistiques")'>
+                <span class="menu-icon">📊</span>
+                <strong>Statistiques</strong>
+                <small>Analyser les ventes</small>
+            </button>
+
+            <button class="menu-card"
+                    @onclick='() => FonctionBientotDisponible("WhatsApp")'>
+                <span class="menu-icon">💬</span>
+                <strong>WhatsApp</strong>
+                <small>Notifications de commandes</small>
+            </button>
+
+        </section>
+
+        @if (afficherCommandes)
         {
-            <p class="error">@message</p>
+            <section class="orders-section">
+                <h3>Commandes reçues : @commandes.Count</h3>
+
+                @if (commandes.Count == 0)
+                {
+                    <p class="empty-message">Aucune commande reçue.</p>
+                }
+
+                @foreach (var commande in commandes)
+                {
+                    <article class="commande-card">
+
+                        <div class="commande-heading">
+                            <h4>@commande.reference</h4>
+                            <span class="status">@commande.statut</span>
+                        </div>
+
+                        <p><b>Client :</b> @commande.prenom @commande.nom</p>
+                        <p><b>Téléphone :</b> @commande.telephone</p>
+                        <p><b>Adresse :</b> @commande.adresse</p>
+                        <p><b>Wilaya :</b> @commande.wilaya</p>
+                        <p><b>Commune :</b> @commande.commune</p>
+                        <p><b>Montant :</b> @commande.montant_total.ToString("N0") DA</p>
+                        <p><b>Livraison :</b> @commande.frais_livraison.ToString("N0") DA</p>
+                        <p><b>Paiement :</b> @commande.statut_paiement</p>
+                        <p><b>Date :</b> @commande.date_commande</p>
+                        <p><b>Note :</b> @commande.note_client</p>
+
+                        <h5>Produits commandés</h5>
+
+                        @foreach (var article in commande.articles)
+                        {
+                            <p>
+                                @article.produit —
+                                Quantité : @article.quantite —
+                                @article.prix_unitaire.ToString("N0") DA
+                            </p>
+                        }
+
+                    </article>
+                }
+            </section>
         }
-    </div>
+
+        @if (!string.IsNullOrWhiteSpace(notificationMenu))
+        {
+            <div class="info-message">
+                @notificationMenu
+            </div>
+        }
+    }
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="error-message">
+            @message
+        </div>
+    }
+
 </div>
 
 <style>
     .admin-container {
-        max-width: 900px;
-        margin: 40px auto;
+        max-width: 1150px;
+        margin: 35px auto;
         padding: 20px;
+        color: #333;
     }
 
-    .admin-card {
-        background: #fff;
-        border: 1px solid #e5dfd3;
+    .admin-header,
+    .welcome,
+    .commande-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .admin-header {
+        border-bottom: 2px solid #a17a39;
+        padding-bottom: 18px;
+        margin-bottom: 30px;
+    }
+
+        .admin-header h1 {
+            font-size: 25px;
+            margin: 0;
+        }
+
+            .admin-header h1 span {
+                color: #a17a39;
+            }
+
+        .admin-header p,
+        .welcome p {
+            color: #777;
+            margin-bottom: 0;
+        }
+
+    .login-card {
+        max-width: 450px;
+        margin: 60px auto;
+        padding: 30px;
+        border: 1px solid #eee;
         border-radius: 16px;
-        padding: 25px;
         box-shadow: 0 5px 25px #0000000d;
     }
-
-        .admin-card h2 {
-            color: #a17a39;
-            text-align: center;
-        }
 
     .admin-input {
         display: block;
         width: 100%;
-        padding: 13px;
-        margin: 20px 0;
-        border: 1px solid #ddd;
-        border-radius: 8px;
         box-sizing: border-box;
+        padding: 14px;
+        margin: 15px 0;
+        border: 1px solid #ddd;
+        border-radius: 9px;
     }
 
-    .admin-button, .logout-button {
-        padding: 12px 20px;
+    .primary-button,
+    .refresh-button,
+    .logout-button {
         border: none;
-        border-radius: 8px;
+        border-radius: 9px;
+        padding: 12px 20px;
         cursor: pointer;
-        margin: 5px;
     }
 
-    .admin-button {
+    .primary-button {
         background: #a17a39;
         color: white;
+        width: 100%;
+    }
+
+    .refresh-button {
+        background: #f4ead7;
+        color: #805c25;
     }
 
     .logout-button {
@@ -128,28 +282,140 @@
         color: white;
     }
 
+    .welcome {
+        margin-bottom: 25px;
+    }
+
+    .stats-grid,
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 15px;
+        margin: 20px 0 30px;
+    }
+
+    .stat-card,
+    .menu-card {
+        background: white;
+        border: 1px solid #eee5d8;
+        border-radius: 13px;
+        padding: 20px;
+        box-shadow: 0 3px 12px #00000008;
+    }
+
+        .stat-card span,
+        .stat-card strong {
+            display: block;
+        }
+
+        .stat-card span {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .stat-card strong {
+            color: #a17a39;
+            font-size: 23px;
+            margin-top: 10px;
+        }
+
+    .section-title {
+        margin-top: 30px;
+    }
+
+    .menu-card {
+        text-align: left;
+        cursor: pointer;
+        color: #333;
+        transition: .2s;
+    }
+
+        .menu-card:hover {
+            border-color: #a17a39;
+            transform: translateY(-3px);
+        }
+
+        .menu-card.selected {
+            border-color: #a17a39;
+            background: #fffaf1;
+        }
+
+        .menu-icon,
+        .menu-card strong,
+        .menu-card small {
+            display: block;
+        }
+
+    .menu-icon {
+        font-size: 27px;
+        margin-bottom: 12px;
+    }
+
+    .menu-card strong {
+        font-size: 16px;
+        margin-bottom: 6px;
+    }
+
+    .menu-card small {
+        color: #888;
+    }
+
+    .orders-section {
+        margin-top: 35px;
+    }
+
     .commande-card {
         border: 1px solid #e5dfd3;
-        border-radius: 10px;
+        border-radius: 12px;
         padding: 18px;
-        margin-top: 20px;
+        margin-top: 15px;
         overflow-wrap: anywhere;
     }
 
-    .success {
-        color: green;
+        .commande-card h4 {
+            color: #a17a39;
+        }
+
+    .status {
+        background: #fff1d6;
+        color: #805c25;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 13px;
     }
 
-    .error {
+    .info-message,
+    .empty-message {
+        padding: 15px;
+        background: #fff8e9;
+        border-radius: 9px;
+        margin-top: 20px;
+    }
+
+    .error-message {
         color: #c62828;
+        margin-top: 15px;
+    }
+
+    @@media (max-width: 600px) {
+        .admin-container {
+            padding: 12px;
+        }
+
+        .admin-header h1 {
+            font-size: 20px;
+        }
     }
 </style>
 
 @code {
     private string cleAdmin = "";
     private string message = "";
+    private string notificationMenu = "";
+
     private bool connecte = false;
     private bool chargement = false;
+    private bool afficherCommandes = true;
 
     private List<CommandeAdmin> commandes = new();
 
@@ -170,6 +436,8 @@
             {
                 commandes = resultat.commandes ?? new();
                 connecte = true;
+                afficherCommandes = true;
+                notificationMenu = "";
             }
             else
             {
@@ -187,12 +455,27 @@
         }
     }
 
+    private void AfficherCommandes()
+    {
+        afficherCommandes = true;
+        notificationMenu = "";
+    }
+
+    private void FonctionBientotDisponible(string nom)
+    {
+        afficherCommandes = false;
+        notificationMenu = $"Le module {nom} sera connecté à la base de données dans une prochaine étape.";
+    }
+
     private void Deconnexion()
     {
         Http.DefaultRequestHeaders.Remove("X-Admin-Key");
+
         cleAdmin = "";
         commandes.Clear();
         connecte = false;
+        afficherCommandes = true;
+        notificationMenu = "";
         message = "";
     }
 
