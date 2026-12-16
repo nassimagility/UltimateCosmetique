@@ -1,4 +1,4 @@
-﻿
+
 window.ultimateLanguage = {
     get: function () {
         return localStorage.getItem("ultimate-language") || "ar";
@@ -15,5 +15,15 @@ window.ultimateLanguage = {
         document.documentElement.dir = isArabic ? "rtl" : "ltr";
 
         document.body.dir = isArabic ? "rtl" : "ltr";
+    }
+};
+
+window.ultimateCart = {
+    get: function () {
+        return localStorage.getItem("ultimate-panier");
+    },
+
+    set: function (json) {
+        localStorage.setItem("ultimate-panier", json);
     }
 };

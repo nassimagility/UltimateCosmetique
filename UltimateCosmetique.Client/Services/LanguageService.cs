@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.JSInterop;
 
 namespace UltimateCosmetique.Client.Services;
@@ -19,9 +19,7 @@ public class LanguageService
 
         try
         {
-            var saved = await js.InvokeAsync<string?>(
-                "ultimateLanguage.get");
-
+            var saved = await js.InvokeAsync<string?>("ultimateLanguage.get");
             Current = saved == "fr" ? "fr" : "ar";
         }
         catch
@@ -30,6 +28,7 @@ public class LanguageService
         }
 
         await ApplyAsync();
+        OnChange?.Invoke();
     }
 
     public async Task SetLanguageAsync(string language)
@@ -38,9 +37,7 @@ public class LanguageService
 
         if (js is not null)
         {
-            await js.InvokeVoidAsync(
-                "ultimateLanguage.set", Current);
-
+            await js.InvokeVoidAsync("ultimateLanguage.set", Current);
             await ApplyAsync();
         }
 
@@ -51,8 +48,7 @@ public class LanguageService
     {
         if (js is not null)
         {
-            await js.InvokeVoidAsync(
-                "ultimateLanguage.apply", Current);
+            await js.InvokeVoidAsync("ultimateLanguage.apply", Current);
         }
     }
 

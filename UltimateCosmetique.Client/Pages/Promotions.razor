@@ -1,0 +1,109 @@
+
+@page "/promotions"
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject UltimateCosmetique.Client.Services.LanguageService Language
+
+<PageTitle>@Language.Text("Nos promotions - ULTIMATE COSMÉTIQUE", "عروض ULTIMATE COSMÉTIQUE")</PageTitle>
+
+<section class="catalog-page">
+    <div class="section-heading">
+        <span>@Language.Text("OFFRES SPÉCIALES", "عروض خاصة")</span>
+        <h1>@Language.Text("Nos promotions", "عروضنا")</h1>
+        <p>@Language.Text("Profitez de nos offres et prenez soin de vous à prix réduit.", "استفيدي من عروضنا واعتني بجمالك بأسعار مخفضة.")</p>
+    </div>
+
+    @if (chargement)
+    {
+        <p>@Language.Text("Chargement des promotions...", "جارٍ تحميل العروض...")</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(erreur))
+    {
+        <p>@erreur</p>
+    }
+    else if (!ProduitsPromos.Any())
+    {
+        <p>@Language.Text("Aucune promotion disponible pour le moment.", "لا توجد عروض متاحة حالياً.")</p>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var produit in ProduitsPromos)
+            {
+                <article class="product-card">
+                    @if (!string.IsNullOrWhiteSpace(produit.image_url))
+                    {
+                        <img src="@produit.image_url" alt="@produit.nom" />
+                    }
+
+                    <div class="product-info">
+                        <span class="product-promo">
+                            @Language.Text("PROMOTION", "عرض خاص")
+                        </span>
+
+                        <h3>@produit.nom</h3>
+
+                        <p class="product-price">
+                            <span style="text-decoration: line-through; opacity: .6;">
+                                @produit.prix.ToString("N0") DA
+                            </span>
+                           <strong>@produit.prix_promotionnel.Value.ToString("N0") DA</strong>
+                        </p>
+
+                        <p>
+                            @Language.Text("Référence :", "المرجع:")
+                            @produit.sku
+                        </p>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private bool chargement = true;
+    private string erreur = "";
+    private List<ProduitPromo> produits = new();
+private IEnumerable<ProduitPromo> ProduitsPromos =>
+    produits.Where(p =>
+        p.prix_promotionnel.HasValue &&
+        p.prix_promotionnel.Value > 0 &&
+        p.prix_promotionnel.Value < p.prix);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var resultat = await Http.GetFromJsonAsync<ReponseProduits>("api/produits");
+
+            if (resultat?.produits != null)
+                produits = resultat.produits;
+        }
+        catch
+        {
+            erreur = Language.Text(
+                "Impossible de charger les promotions.",
+                "تعذر تحميل العروض.");
+        }
+        finally
+        {
+            chargement = false;
+        }
+    }
+
+    private class ReponseProduits
+    {
+        public bool success { get; set; }
+        public List<ProduitPromo>? produits { get; set; }
+    }
+
+    private class ProduitPromo
+    {
+        public string nom { get; set; } = "";
+        public string sku { get; set; } = "";
+        public string? image_url { get; set; }
+        public decimal prix { get; set; }
+       public decimal? prix_promotionnel { get; set; }
+    }
+}

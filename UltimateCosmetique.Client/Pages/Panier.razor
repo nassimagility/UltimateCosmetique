@@ -1,0 +1,368 @@
+
+@page "/panier"
+@implements IDisposable
+@using System.Net.Http.Json
+@using System.Text.Json.Serialization
+
+@inject UltimateCosmetique.Client.Services.PanierService ServicePanier
+@inject UltimateCosmetique.Client.Services.LanguageService Language
+@inject HttpClient Http
+
+<PageTitle>
+    @Language.Text("Mon panier - ULTIMATE COSMÉTIQUE", "سلتي - ULTIMATE COSMÉTIQUE")
+</PageTitle>
+
+<section class="catalog-page">
+
+    <div class="section-heading">
+        <span>@Language.Text("VOTRE SÉLECTION", "اختياراتك")</span>
+        <h1>@Language.Text("Mon panier", "سلة التسوق")</h1>
+        <p>@Language.Text("Retrouvez les produits que vous avez sélectionnés.", "تجدين هنا المنتجات التي اخترتِها.")</p>
+    </div>
+
+    @if (!estInitialise)
+    {
+        <div class="welcome-section">
+            <p>@Language.Text("Chargement du panier...", "جارٍ تحميل السلة...")</p>
+        </div>
+    }
+    else if (ServicePanier.Articles.Count == 0 && !commandeReussie)
+    {
+        <div class="welcome-section">
+            <h2>@Language.Text("Votre panier est vide", "سلتك فارغة")</h2>
+            <p>@Language.Text("Découvrez nos produits et ajoutez vos favoris.", "اكتشفي منتجاتنا وأضيفي منتجاتك المفضلة.")</p>
+            <a href="/catalogue" class="hero-button">
+                @Language.Text("Voir le catalogue", "تصفحي المنتجات")
+            </a>
+        </div>
+    }
+    else
+    {
+        @if (commandeReussie)
+        {
+            <div class="welcome-section">
+                <h2>@Language.Text("Commande enregistrée !", "تم تسجيل طلبك بنجاح!")</h2>
+                <p>
+                    @Language.Text("Votre référence :", "رقم طلبك:")
+                    <strong>@referenceCommande</strong>
+                </p>
+                <p>
+                    @Language.Text(
+                        "Nous vous contacterons pour confirmer les frais de livraison.",
+                        "سنتصل بك لتأكيد تكاليف التوصيل.")
+                </p>
+                <a href="/catalogue" class="hero-button">
+                    @Language.Text("Continuer mes achats", "مواصلة التسوق")
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="products-grid">
+                @foreach (var article in ServicePanier.Articles)
+                {
+                    <article class="product-card" @key="article.ProduitId">
+
+                        <div class="product-image">
+                            @if (!string.IsNullOrWhiteSpace(article.ImageUrl))
+                            {
+                                <img src="@article.ImageUrl" alt="@article.Nom" />
+                            }
+                        </div>
+
+                        <div class="product-info">
+                            <h3>@article.Nom</h3>
+
+                            <small>
+                                @Language.Text("Référence :", "المرجع:")
+                                @article.SKU
+                            </small>
+
+                            <p>
+                                @Language.Text("Prix unitaire :", "سعر الوحدة:")
+                                <strong>@article.PrixUnitaire.ToString("N0") DA</strong>
+                            </p>
+
+                            <div class="cart-quantity">
+                                <button type="button"
+                                        aria-label="Diminuer la quantité"
+                                        @onclick="() => ModifierQuantite(article.ProduitId, article.Quantite - 1)">
+                                    −
+                                </button>
+
+                                <strong>@article.Quantite</strong>
+
+                                <button type="button"
+                                        aria-label="Augmenter la quantité"
+                                        @onclick="() => ModifierQuantite(article.ProduitId, article.Quantite + 1)">
+                                    +
+                                </button>
+                            </div>
+
+                            <p>
+                                @Language.Text("Sous-total :", "المجموع:")
+                                <strong>@((article.PrixUnitaire * article.Quantite).ToString("N0")) DA</strong>
+                            </p>
+
+                            <button type="button"
+                                    class="hero-button"
+                                    @onclick="() => SupprimerArticle(article.ProduitId)">
+                                @Language.Text("Supprimer", "حذف")
+                            </button>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div class="welcome-section">
+                <h2>@Language.Text("Récapitulatif de votre panier", "ملخص سلة التسوق")</h2>
+
+                <p>
+                    @ServicePanier.NombreArticles
+                    @Language.Text("article(s)", "منتج")
+                </p>
+
+                <h2>
+                    @Language.Text("Total des produits :", "مجموع المنتجات:")
+                    @ServicePanier.Total.ToString("N0") DA
+                </h2>
+
+                <p>
+                    @Language.Text(
+                        "Les frais de livraison seront confirmés par notre boutique.",
+                        "سيتم تأكيد تكاليف التوصيل من طرف المتجر.")
+                </p>
+
+                <button type="button"
+                        class="hero-button"
+                        @onclick="ViderPanier">
+                    @Language.Text("Vider le panier", "إفراغ السلة")
+                </button>
+            </div>
+
+            <div class="welcome-section">
+                <h2>@Language.Text("Informations de livraison", "معلومات التوصيل")</h2>
+
+                <form @onsubmit="EnvoyerCommande" @onsubmit:preventDefault>
+
+                    <p>
+                        <label>@Language.Text("Nom *", "الاسم *")</label>
+                        <input class="form-control"
+                               type="text"
+                               @bind="nom"
+                               maxlength="100"
+                               required />
+                    </p>
+
+                    <p>
+                        <label>@Language.Text("Prénom", "اللقب")</label>
+                        <input class="form-control"
+                               type="text"
+                               @bind="prenom"
+                               maxlength="100" />
+                    </p>
+
+                    <p>
+                        <label>@Language.Text("Téléphone *", "رقم الهاتف *")</label>
+                        <input class="form-control"
+                               type="tel"
+                               @bind="telephone"
+                               maxlength="30"
+                               required />
+                    </p>
+
+                    <p>
+                        <label>@Language.Text("Wilaya *", "الولاية *")</label>
+                        <input class="form-control"
+                               type="text"
+                               @bind="wilaya"
+                               maxlength="100"
+                               required />
+                    </p>
+
+                    <p>
+                        <label>@Language.Text("Commune", "البلدية")</label>
+                        <input class="form-control"
+                               type="text"
+                               @bind="commune"
+                               maxlength="100" />
+                    </p>
+
+                    <p>
+                        <label>@Language.Text("Adresse complète *", "العنوان الكامل *")</label>
+                        <textarea class="form-control"
+                                  @bind="adresse"
+                                  maxlength="300"
+                                  required></textarea>
+                    </p>
+
+                    <p>
+                        <label>@Language.Text("Remarque (facultative)", "ملاحظة (اختيارية)")</label>
+                        <textarea class="form-control"
+                                  @bind="note"
+                                  maxlength="500"></textarea>
+                    </p>
+
+                    @if (!string.IsNullOrWhiteSpace(messageErreur))
+                    {
+                        <p role="alert" style="color:#b00020">
+                            @messageErreur
+                        </p>
+                    }
+
+                    <button type="submit"
+                            class="hero-button"
+                            disabled="@envoiEnCours">
+                        @if (envoiEnCours)
+                        {
+                            @Language.Text("Envoi en cours...", "جارٍ إرسال الطلب...")
+                        }
+                        else
+                        {
+                            @Language.Text("Confirmer ma commande", "تأكيد الطلب")
+                        }
+                    </button>
+                </form>
+            </div>
+        }
+    }
+</section>
+
+@code {
+    private bool estInitialise;
+    private bool envoiEnCours;
+    private bool commandeReussie;
+
+    private string nom = "";
+    private string prenom = "";
+    private string telephone = "";
+    private string wilaya = "";
+    private string commune = "";
+    private string adresse = "";
+    private string note = "";
+
+    private string referenceCommande = "";
+    private string messageErreur = "";
+
+    protected override void OnInitialized()
+    {
+        ServicePanier.OnChange += ActualiserAffichage;
+        Language.OnChange += ActualiserAffichage;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ServicePanier.InitialiserAsync();
+            estInitialise = true;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void ActualiserAffichage()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ModifierQuantite(int produitId, int quantite)
+    {
+        await ServicePanier.ModifierQuantiteAsync(produitId, quantite);
+    }
+
+    private async Task SupprimerArticle(int produitId)
+    {
+        await ServicePanier.SupprimerAsync(produitId);
+    }
+
+    private async Task ViderPanier()
+    {
+        await ServicePanier.ViderAsync();
+    }
+
+    private async Task EnvoyerCommande()
+    {
+        if (envoiEnCours || ServicePanier.Articles.Count == 0)
+            return;
+
+        messageErreur = "";
+        envoiEnCours = true;
+
+        try
+        {
+            var demande = new
+            {
+                client = new
+                {
+                    nom,
+                    prenom,
+                    telephone,
+                    wilaya,
+                    commune,
+                    adresse,
+                    note
+                },
+                articles = ServicePanier.Articles.Select(a => new
+                {
+                    produitId = a.ProduitId,
+                    quantite = a.Quantite
+                }).ToList()
+            };
+
+            var reponse = await Http.PostAsJsonAsync(
+                "api/commandes",
+                demande);
+
+            var resultat = await reponse.Content
+                .ReadFromJsonAsync<ResultatCommande>();
+
+            if (!reponse.IsSuccessStatusCode || resultat?.Success != true)
+            {
+                messageErreur = resultat?.Message
+                    ?? Language.Text(
+                        "Impossible d'enregistrer la commande.",
+                        "تعذر تسجيل الطلب.");
+                return;
+            }
+
+            referenceCommande = resultat.Commande?.Reference ?? "";
+            commandeReussie = true;
+
+            await ServicePanier.ViderAsync();
+        }
+        catch (Exception)
+        {
+            messageErreur = Language.Text(
+                "Erreur de connexion. Vérifiez votre connexion Internet et réessayez.",
+                "حدث خطأ في الاتصال. تحقق من الإنترنت وحاول مجدداً.");
+        }
+        finally
+        {
+            envoiEnCours = false;
+        }
+    }
+
+    private sealed class ResultatCommande
+    {
+        [JsonPropertyName("success")]
+        public bool Success { get; set; }
+
+        [JsonPropertyName("message")]
+        public string? Message { get; set; }
+
+        [JsonPropertyName("commande")]
+        public DetailCommande? Commande { get; set; }
+    }
+
+    private sealed class DetailCommande
+    {
+        [JsonPropertyName("reference")]
+        public string? Reference { get; set; }
+    }
+
+    public void Dispose()
+    {
+        ServicePanier.OnChange -= ActualiserAffichage;
+        Language.OnChange -= ActualiserAffichage;
+    }
+}

@@ -1,0 +1,37 @@
+
+@page "/contact"
+@inject UltimateCosmetique.Client.Services.LanguageService Language
+
+<PageTitle>@Language.Text("Contact - ULTIMATE COSMÉTIQUE", "اتصل بنا - ULTIMATE COSMÉTIQUE")</PageTitle>
+
+<section class="catalog-page">
+    <div class="section-heading">
+        <span>@Language.Text("NOUS CONTACTER", "تواصلي معنا")</span>
+        <h1>@Language.Text("Restons en contact", "نحن هنا لمساعدتكِ")</h1>
+        <p>
+            @Language.Text(
+                "Une question sur nos produits ? Contactez-nous directement.",
+                "لديكِ سؤال حول منتجاتنا؟ تواصلي معنا مباشرة.")
+        </p>
+    </div>
+
+    <div class="welcome-section">
+        <h2>ULTIMATE COSMÉTIQUE</h2>
+
+        <p>
+            @Language.Text("Notre équipe est à votre écoute.", "فريقنا في خدمتكِ.")
+        </p>
+
+        <p>
+            <strong>@Language.Text("WhatsApp :", "واتساب:")</strong>
+            00213661449892
+        </p>
+
+        <a class="hero-button"
+           href="https://wa.me/213661449892"
+           target="_blank"
+           rel="noopener noreferrer">
+            @Language.Text("Nous contacter sur WhatsApp", "تواصلي معنا عبر واتساب")
+        </a>
+    </div>
+</section>
