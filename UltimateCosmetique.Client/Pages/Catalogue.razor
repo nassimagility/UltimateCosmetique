@@ -88,7 +88,7 @@
 
                         <div class="product-image">
 
-                            @if (!string.IsNullOrWhiteSpace(produit.ImageUrl))
+                           @if (!string.IsNullOrWhiteSpace(ImageProduit(produit)))
                             {
                                 <img src="@produit.ImageUrl"
                                      alt="@NomProduit(produit)"
