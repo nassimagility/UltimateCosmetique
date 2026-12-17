@@ -90,7 +90,7 @@
 
                            @if (!string.IsNullOrWhiteSpace(ImageProduit(produit)))
                             {
-                                <img src="@produit.ImageUrl"
+                                <img src="@ImageProduit(produit)"
                                      alt="@NomProduit(produit)"
                                      loading="lazy" />
                             }
@@ -655,7 +655,7 @@ private string ImageProduit(ProduitDto produit)
                 ProduitId = produit.Id,
                 Nom = NomProduit(produit),
                 SKU = produit.Sku ?? "",
-                ImageUrl = produit.ImageUrl,
+               ImageUrl = ImageProduit(produit),
                 Prix = produit.Prix,
                 PrixPromotionnel = produit.PrixPromotionnel,
                 Quantite = 1
