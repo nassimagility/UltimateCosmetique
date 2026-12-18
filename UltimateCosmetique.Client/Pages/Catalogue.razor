@@ -755,4 +755,21 @@
         [JsonPropertyName("sku")]
         public string? Sku { get; set; }
     }
+private string NettoyerUrlImage(string? valeur)
+{
+    if (string.IsNullOrWhiteSpace(valeur))
+        return "";
+
+    string url = valeur.Trim();
+
+    if (url.StartsWith("[") && url.Contains("](") && url.EndsWith(")"))
+    {
+        int debut = url.IndexOf("](") + 2;
+        url = url.Substring(debut, url.Length - debut - 1);
+    }
+
+    return url;
+}
+
+
 }
