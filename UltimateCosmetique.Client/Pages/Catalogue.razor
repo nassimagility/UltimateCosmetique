@@ -91,8 +91,10 @@
                            @if (!string.IsNullOrWhiteSpace(ImageProduit(produit)))
                             {
                                 <img src="@ImageProduit(produit)"
-                                     alt="@NomProduit(produit)"
-                                     loading="eager" />
+     alt="@NomProduit(produit)"
+     loading="eager"
+     style="width:100%; height:250px; object-fit:contain; border:2px solid red;"
+     onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<p style=color:red>URL IMAGE INVALIDE</p>');" />
                             }
                             else
                             {
