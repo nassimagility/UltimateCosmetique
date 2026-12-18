@@ -542,8 +542,8 @@
         // Les photos Cloudinary sont prioritaires en français comme en arabe.
         var sku = produit.Sku?.Trim();
 
-        return sku switch
-        {
+var image = sku switch
+{
             "029" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213585/SKU-029.jpg",
             "101" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410731/page-101.jpg",
             "105" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410756/page-105.jpg",
@@ -635,8 +635,10 @@
             "5512" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213548/pack-push-up.jpg",
 
             // Si aucune photo Cloudinary n'est associée au SKU, utiliser l'image de l'API.
-            _ => NettoyerUrlImage(produit.ImageUrl)
-        };
+_ => produit.ImageUrl
+};
+
+return NettoyerUrlImage(image);
 }
 
 
