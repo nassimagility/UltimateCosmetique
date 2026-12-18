@@ -635,7 +635,7 @@
             "5512" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213548/pack-push-up.jpg",
 
             // Si aucune photo Cloudinary n'est associée au SKU, utiliser l'image de l'API.
-            _ => produit.ImageUrl?.Trim() ?? ""
+            _ => NettoyerUrlImage(produit.ImageUrl)
         };
 }
 
