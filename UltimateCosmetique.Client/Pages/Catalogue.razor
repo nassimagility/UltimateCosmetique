@@ -89,23 +89,18 @@
                         <div class="product-image">
 
                            @if (!string.IsNullOrWhiteSpace(ImageProduit(produit)))
-{
-    <img src="@ImageProduit(produit)"
-         alt="@NomProduit(produit)"
-         loading="lazy"
-         style="display:block; width:100%; height:100%; object-fit:contain;"
-         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                            {
+                                <img src="@ImageProduit(produit)"
+                                     alt="@NomProduit(produit)"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="product-no-image">
+                                    ULTIMATE COSMÉTIQUE
+                                </div>
+                            }
 
-    <div class="product-no-image" style="display:none;">
-        ULTIMATE COSMÉTIQUE
-    </div>
-}
-else
-{
-    <div class="product-no-image">
-        ULTIMATE COSMÉTIQUE
-    </div>
-}
                             @if (EstEnPromotion(produit))
                             {
                                 <span class="product-promo">
@@ -542,106 +537,106 @@ else
     }
 
 
-private string ImageProduit(ProduitDto produit)
-{
-    // Les photos Cloudinary sont prioritaires en français comme en arabe.
-    var sku = produit.Sku?.Trim();
-
-    return sku switch
+    private string ImageProduit(ProduitDto produit)
     {
-        "029" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213585/SKU-029.jpg",
-        "101" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410731/page-101.jpg",
-        "105" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410756/page-105.jpg",
-        "201" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213369/creme-magique-hydratante.jpg",
-        "204" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410356/SKU-204_Eau-de-parfum-Secrets.jpg",
-        "205" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213353/creme-foot-repair.jpg",
-        "206" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213300/coco-white.jpg",
-        "212" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213402/gel-amincissant-ketoslim.jpg",
-        "214" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225909/ultimate-calm-jour.jpg",
-        "215" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225922/ultimate-calm-nuit.jpg",
-        "216" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213415/gel-intime.jpg",
-        "218" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213267/abc-therapy-vergetures-cellulite.jpg",
-        "221" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213447/gels-douche-pomme-vanille-coco-fraise.jpg",
-        "223" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213561/savons-naturels.jpg",
-        "224" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213561/savons-naturels.jpg",
-        "231" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213561/savons-naturels.jpg",
-        "232" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213561/savons-naturels.jpg",
-        "233" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213472/huile-coco.jpg",
-        "235" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410523/page-085.jpg",
-        "236" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410523/page-085.jpg",
-        "238" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213619/SKU-238.jpg",
-        "239" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213619/SKU-238.jpg",
-        "240" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225523/SKU-240.jpg",
-        "241" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225540/SKU-241.jpg",
-        "243" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213447/gels-douche-pomme-vanille-coco-fraise.jpg",
-        "246" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410373/SKU-246_Brume-Vanilla-Blossom.jpg",
-        "247" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410381/SKU-247_Brume-Amber-Romance.jpg",
-        "248" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410389/SKU-248_Brume-Flower-Petals.jpg",
-        "262" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213176/page-011.jpg",
-        "263" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213447/gels-douche-pomme-vanille-coco-fraise.jpg",
-        "265" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213324/creme-eclaircissante-zones-intimes.jpg",
-        "266" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213176/page-011.jpg",
-        "267" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410398/SKU-267_Eau-de-parfum-Forever.jpg",
-        "269" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410416/SKU-269_Eau-de-parfum-Sensation.jpg",
-        "274" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410742/page-103.jpg",
-        "275" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410749/page-104.jpg",
-        "276" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410749/page-104.jpg",
-        "277" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410749/page-104.jpg",
-        "279" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410731/page-101.jpg",
-        "286" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213385/exfoliant-cafe.jpg",
-        "287" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213290/baumes-levres-trois-aromes.jpg",
-        "288" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213290/baumes-levres-trois-aromes.jpg",
-        "289" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213290/baumes-levres-trois-aromes.jpg",
-        "290" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225581/SKU-290.jpg",
-        "291" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225581/SKU-290.jpg",
-        "292" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410430/SKU-292_Eau-de-parfum-Supreme.jpg",
-        "293" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225620/SKU-293.jpg",
-        "294" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225633/SKU-294.jpg",
-        "310" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213430/gel-raser-aloe-vera.jpg",
-        "311" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213212/page-014.jpg",
-        "312" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213340/creme-eczema-psoriasis.jpg",
-        "315" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213220/page-015.jpg",
-        "316" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225648/SKU-316.jpg",
-        "317" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225665/SKU-317.jpg",
-        "318" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225677/SKU-318.jpg",
-        "319" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225692/SKU-319.jpg",
-        "320" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225705/SKU-320.jpg",
-        "321" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225719/SKU-321.jpg",
-        "322" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225736/SKU-322.jpg",
-        "323" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213548/pack-push-up.jpg",
-        "324" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213548/pack-push-up.jpg",
-        "325" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213523/lash-brow-grow.jpg",
-        "330" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213081/SKU-330_Majesty-Him.jpg",
-        "338" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410542/page-087.jpg",
-        "342" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213461/huile-anti-repousse.jpg",
-        "343" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225934/white-toothpaste.jpg",
-        "345" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410441/SKU-345_Eau-de-parfum-Destiny.jpg",
-        "346" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213314/creme-cicatrisante.jpg",
-        "347" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213504/lait-douche-supreme.jpg",
-        "348" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213280/baume-massage-vergetures.jpg",
-        "349" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225750/SKU-349.jpg",
-        "350" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225761/SKU-350.jpg",
-        "351" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225776/SKU-351.jpg",
-        "352" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225792/SKU-352.jpg",
-        "353" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225806/SKU-353.jpg",
-        "600" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412670/page-106.jpg",
-        "601" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412670/page-106.jpg",
-        "602" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412670/page-106.jpg",
-        "603" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412677/page-107.jpg",
-        "604" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412677/page-107.jpg",
-        "605" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412677/page-107.jpg",
-        "606" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412714/page-108.jpg",
-        "5500" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225821/SKU-5500.jpg",
-        "5505" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225839/SKU-5505.jpg",
-        "5507" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225851/SKU-5507.jpg",
-        "5508" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225864/SKU-5508.jpg",
-        "5509" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225877/SKU-5509.jpg",
-        "5511" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225894/SKU-5511.jpg",
-        "5512" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213548/pack-push-up.jpg",
+        // Les photos Cloudinary sont prioritaires en français comme en arabe.
+        var sku = produit.Sku?.Trim();
 
-        // Si aucune photo Cloudinary n'est associée au SKU, utiliser l'image de l'API.
-        _ => produit.ImageUrl?.Trim() ?? ""
-    };
+        return sku switch
+        {
+            "029" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213585/SKU-029.jpg",
+            "101" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410731/page-101.jpg",
+            "105" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410756/page-105.jpg",
+            "201" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213369/creme-magique-hydratante.jpg",
+            "204" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410356/SKU-204_Eau-de-parfum-Secrets.jpg",
+            "205" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213353/creme-foot-repair.jpg",
+            "206" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213300/coco-white.jpg",
+            "212" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213402/gel-amincissant-ketoslim.jpg",
+            "214" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225909/ultimate-calm-jour.jpg",
+            "215" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225922/ultimate-calm-nuit.jpg",
+            "216" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213415/gel-intime.jpg",
+            "218" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213267/abc-therapy-vergetures-cellulite.jpg",
+            "221" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213447/gels-douche-pomme-vanille-coco-fraise.jpg",
+            "223" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213561/savons-naturels.jpg",
+            "224" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213561/savons-naturels.jpg",
+            "231" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213561/savons-naturels.jpg",
+            "232" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213561/savons-naturels.jpg",
+            "233" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213472/huile-coco.jpg",
+            "235" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410523/page-085.jpg",
+            "236" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410523/page-085.jpg",
+            "238" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213619/SKU-238.jpg",
+            "239" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213619/SKU-238.jpg",
+            "240" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225523/SKU-240.jpg",
+            "241" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225540/SKU-241.jpg",
+            "243" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213447/gels-douche-pomme-vanille-coco-fraise.jpg",
+            "246" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410373/SKU-246_Brume-Vanilla-Blossom.jpg",
+            "247" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410381/SKU-247_Brume-Amber-Romance.jpg",
+            "248" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410389/SKU-248_Brume-Flower-Petals.jpg",
+            "262" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213176/page-011.jpg",
+            "263" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213447/gels-douche-pomme-vanille-coco-fraise.jpg",
+            "265" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213324/creme-eclaircissante-zones-intimes.jpg",
+            "266" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213176/page-011.jpg",
+            "267" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410398/SKU-267_Eau-de-parfum-Forever.jpg",
+            "269" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410416/SKU-269_Eau-de-parfum-Sensation.jpg",
+            "274" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410742/page-103.jpg",
+            "275" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410749/page-104.jpg",
+            "276" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410749/page-104.jpg",
+            "277" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410749/page-104.jpg",
+            "279" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410731/page-101.jpg",
+            "286" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213385/exfoliant-cafe.jpg",
+            "287" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213290/baumes-levres-trois-aromes.jpg",
+            "288" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213290/baumes-levres-trois-aromes.jpg",
+            "289" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213290/baumes-levres-trois-aromes.jpg",
+            "290" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225581/SKU-290.jpg",
+            "291" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225581/SKU-290.jpg",
+            "292" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410430/SKU-292_Eau-de-parfum-Supreme.jpg",
+            "293" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225620/SKU-293.jpg",
+            "294" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225633/SKU-294.jpg",
+            "310" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213430/gel-raser-aloe-vera.jpg",
+            "311" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213212/page-014.jpg",
+            "312" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213340/creme-eczema-psoriasis.jpg",
+            "315" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213220/page-015.jpg",
+            "316" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225648/SKU-316.jpg",
+            "317" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225665/SKU-317.jpg",
+            "318" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225677/SKU-318.jpg",
+            "319" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225692/SKU-319.jpg",
+            "320" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225705/SKU-320.jpg",
+            "321" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225719/SKU-321.jpg",
+            "322" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225736/SKU-322.jpg",
+            "323" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213548/pack-push-up.jpg",
+            "324" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213548/pack-push-up.jpg",
+            "325" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213523/lash-brow-grow.jpg",
+            "330" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213081/SKU-330_Majesty-Him.jpg",
+            "338" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410542/page-087.jpg",
+            "342" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213461/huile-anti-repousse.jpg",
+            "343" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225934/white-toothpaste.jpg",
+            "345" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797410441/SKU-345_Eau-de-parfum-Destiny.jpg",
+            "346" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213314/creme-cicatrisante.jpg",
+            "347" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213504/lait-douche-supreme.jpg",
+            "348" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213280/baume-massage-vergetures.jpg",
+            "349" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225750/SKU-349.jpg",
+            "350" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225761/SKU-350.jpg",
+            "351" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225776/SKU-351.jpg",
+            "352" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225792/SKU-352.jpg",
+            "353" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225806/SKU-353.jpg",
+            "600" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412670/page-106.jpg",
+            "601" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412670/page-106.jpg",
+            "602" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412670/page-106.jpg",
+            "603" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412677/page-107.jpg",
+            "604" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412677/page-107.jpg",
+            "605" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412677/page-107.jpg",
+            "606" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797412714/page-108.jpg",
+            "5500" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225821/SKU-5500.jpg",
+            "5505" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225839/SKU-5505.jpg",
+            "5507" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225851/SKU-5507.jpg",
+            "5508" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225864/SKU-5508.jpg",
+            "5509" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225877/SKU-5509.jpg",
+            "5511" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797225894/SKU-5511.jpg",
+            "5512" => "https://res.cloudinary.com/d4rmm8m7/image/upload/v1797213548/pack-push-up.jpg",
+
+            // Si aucune photo Cloudinary n'est associée au SKU, utiliser l'image de l'API.
+            _ => produit.ImageUrl?.Trim() ?? ""
+        };
 }
 
 
@@ -689,7 +684,7 @@ private string ImageProduit(ProduitDto produit)
                 ProduitId = produit.Id,
                 Nom = NomProduit(produit),
                 SKU = produit.Sku ?? "",
-               ImageUrl = ImageProduit(produit),
+                ImageUrl = ImageProduit(produit),
                 Prix = produit.Prix,
                 PrixPromotionnel = produit.PrixPromotionnel,
                 Quantite = 1
