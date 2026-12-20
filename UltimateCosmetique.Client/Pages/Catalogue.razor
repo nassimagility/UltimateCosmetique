@@ -680,7 +680,7 @@ private string ImageProduit(ProduitDto produit)
         return "/images/" + fichier;
 
     // Conserver l'image fournie par l'API si elle existe.
-    return produit.ImageUrl?.Trim() ?? "";
+    return NettoyerUrlImage(produit.ImageUrl);
 }
 
 
