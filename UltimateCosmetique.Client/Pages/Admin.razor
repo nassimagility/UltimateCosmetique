@@ -141,14 +141,28 @@
         @if (afficherCommandes)
         {
             <section class="orders-section">
-                <h3>Commandes reçues : @commandes.Count</h3>
+                <h3>Commandes : @CommandesFiltrees.Count()</h3>
 
-                @if (commandes.Count == 0)
+                <div class="order-filter">
+                    <label>Filtrer les commandes :</label>
+                    <select class="admin-input" @bind="filtreCommandes">
+                        <option value="actives">Toutes les commandes non archivées</option>
+                        <option value="en_attente">En attente</option>
+                        <option value="confirmee">Confirmées</option>
+                        <option value="en_preparation">En préparation</option>
+                        <option value="expediee">Expédiées</option>
+                        <option value="livree">Livrées</option>
+                        <option value="annulee">Annulées</option>
+                        <option value="archivees">Archivées</option>
+                    </select>
+                </div>
+
+                @if (!CommandesFiltrees.Any())
                 {
-                    <p class="empty-message">Aucune commande reçue.</p>
+                    <p class="empty-message">Aucune commande dans cette catégorie.</p>
                 }
 
-                @foreach (var commande in commandes)
+                @foreach (var commande in CommandesFiltrees)
                 {
                     <article class="commande-card">
 
@@ -177,6 +191,47 @@
                                 Quantité : @article.quantite —
                                 @article.prix_unitaire.ToString("N0") DA
                             </p>
+                        }
+
+                        @if (commande.statut != "archivee")
+                        {
+                            <div class="order-actions">
+                                @if (commande.statut == "en_attente")
+                                {
+                                    <button class="primary-button" @onclick='() => ModifierStatutCommande(commande.id, "confirmee")' disabled="@actionCommandeEnCours">Confirmer</button>
+                                }
+                                @if (commande.statut == "confirmee")
+                                {
+                                    <button class="primary-button" @onclick='() => ModifierStatutCommande(commande.id, "en_preparation")' disabled="@actionCommandeEnCours">Préparer</button>
+                                }
+                                @if (commande.statut == "en_preparation")
+                                {
+                                    <button class="primary-button" @onclick='() => ModifierStatutCommande(commande.id, "expediee")' disabled="@actionCommandeEnCours">Expédier</button>
+                                }
+                                @if (commande.statut == "expediee")
+                                {
+                                    <button class="primary-button" @onclick='() => ModifierStatutCommande(commande.id, "livree")' disabled="@actionCommandeEnCours">Livrer</button>
+                                }
+                                @if (commande.statut != "livree" && commande.statut != "annulee")
+                                {
+                                    <button class="delete-button" @onclick='() => ModifierStatutCommande(commande.id, "annulee")' disabled="@actionCommandeEnCours">Annuler</button>
+                                }
+
+                                @if (commandeEnConfirmationArchivage == commande.id)
+                                {
+                                    <span>Confirmer l'archivage ?</span>
+                                    <button class="delete-button" @onclick="() => ArchiverCommande(commande.id)" disabled="@actionCommandeEnCours">Oui, archiver</button>
+                                    <button class="refresh-button" @onclick="AnnulerArchivage">Non</button>
+                                }
+                                else
+                                {
+                                    <button class="refresh-button" @onclick="() => DemanderArchivage(commande.id)">Archiver</button>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p><b>Commande archivée — historique conservé.</b></p>
                         }
 
                     </article>
@@ -817,6 +872,17 @@
     private string notificationMenu = "";
     private string rechercheProduit = "";
     private string categorieSelectionnee = "";
+    private string filtreCommandes = "actives";
+    private bool actionCommandeEnCours = false;
+    private int? commandeEnConfirmationArchivage = null;
+
+    private IEnumerable<CommandeAdmin> CommandesFiltrees =>
+        commandes.Where(c => filtreCommandes switch
+        {
+            "actives" => c.statut != "archivee",
+            "archivees" => c.statut == "archivee",
+            _ => c.statut == filtreCommandes
+        });
 
     private bool connecte = false;
     private bool chargement = false;
@@ -898,6 +964,108 @@
         finally
         {
             chargement = false;
+        }
+    }
+
+    private async Task RechargerCommandesApresAction()
+    {
+        using var requete = CreerRequete(
+            HttpMethod.Get,
+            $"{ApiBase}/api/admin/commandes");
+
+        using var reponse = await Http.SendAsync(requete);
+
+        if (!reponse.IsSuccessStatusCode)
+            throw new Exception("Impossible de recharger les commandes.");
+
+        var resultat = await reponse.Content.ReadFromJsonAsync<ReponseAdmin>();
+
+        if (resultat?.success != true)
+            throw new Exception("Réponse invalide du serveur.");
+
+        commandes = resultat.commandes ?? new();
+    }
+
+    private async Task ModifierStatutCommande(int id, string statut)
+    {
+        if (actionCommandeEnCours)
+            return;
+
+        actionCommandeEnCours = true;
+        notificationMenu = "";
+
+        try
+        {
+            using var requete = CreerRequete(
+                HttpMethod.Put,
+                $"{ApiBase}/api/admin/commandes/{id}");
+
+            requete.Content = JsonContent.Create(new { statut });
+
+            using var reponse = await Http.SendAsync(requete);
+
+            if (!reponse.IsSuccessStatusCode)
+            {
+                notificationMenu = "Erreur : modification refusée par le serveur.";
+                return;
+            }
+
+            await RechargerCommandesApresAction();
+            notificationMenu = "Statut de la commande mis à jour.";
+        }
+        catch
+        {
+            notificationMenu = "Erreur pendant la modification de la commande.";
+        }
+        finally
+        {
+            actionCommandeEnCours = false;
+        }
+    }
+
+    private void DemanderArchivage(int id)
+    {
+        commandeEnConfirmationArchivage = id;
+    }
+
+    private void AnnulerArchivage()
+    {
+        commandeEnConfirmationArchivage = null;
+    }
+
+    private async Task ArchiverCommande(int id)
+    {
+        if (actionCommandeEnCours)
+            return;
+
+        actionCommandeEnCours = true;
+        notificationMenu = "";
+
+        try
+        {
+            using var requete = CreerRequete(
+                HttpMethod.Delete,
+                $"{ApiBase}/api/admin/commandes/{id}");
+
+            using var reponse = await Http.SendAsync(requete);
+
+            if (!reponse.IsSuccessStatusCode)
+            {
+                notificationMenu = "Erreur : archivage refusé par le serveur.";
+                return;
+            }
+
+            await RechargerCommandesApresAction();
+            commandeEnConfirmationArchivage = null;
+            notificationMenu = "Commande archivée. Historique conservé.";
+        }
+        catch
+        {
+            notificationMenu = "Erreur pendant l'archivage.";
+        }
+        finally
+        {
+            actionCommandeEnCours = false;
         }
     }
 
@@ -1289,3 +1457,4 @@
         public decimal prix_unitaire { get; set; }
     }
 }
+
