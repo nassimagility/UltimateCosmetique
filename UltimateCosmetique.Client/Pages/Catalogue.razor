@@ -687,6 +687,8 @@ if (sku == "606")
 
     private string NomProduit(ProduitDto produit)
     {
+if (produit.Sku == "605")
+    return Language.IsArabic ? "زيت الأوكالبتوس العطري" : "Huile Essentielle Eucalyptus";
         if (!Language.IsArabic)
             return produit.Nom ?? "";
 
