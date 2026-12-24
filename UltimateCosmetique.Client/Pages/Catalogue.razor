@@ -685,29 +685,36 @@ if (sku == "606")
 }
 
 
-    private string NomProduit(ProduitDto produit)
+private string NomProduit(ProduitDto produit)
+{
+    var sku = (produit.Sku ?? "").Trim();
+
+    if (sku.StartsWith("SKU-", StringComparison.OrdinalIgnoreCase))
+        sku = sku.Substring(4);
+
+    if (sku == "605")
+        return Language.IsArabic
+            ? "زيت الأوكالبتوس العطري"
+            : "Huile Essentielle Eucalyptus";
+
+    if (!Language.IsArabic)
+        return produit.Nom ?? "";
+
+    return sku switch
     {
-if (produit.Sku == "605")
-    return Language.IsArabic ? "زيت الأوكالبتوس العطري" : "Huile Essentielle Eucalyptus";
-        if (!Language.IsArabic)
-            return produit.Nom ?? "";
-
-        return produit.Sku switch
-        {
-            "343" => "معجون الأسنان وايت +",
-            "214" => "ألتيميت كالم نهار",
-            "215" => "ألتيميت كالم ليل",
-            "5511" => "مجموعة تنشيط نمو الشعر",
-            "5509" => "مجموعة ديتوكس للشعر",
-            "5508" => "مجموعة خالية من الكبريتات",
-            "5507" => "مجموعة أرجان بريميوم 2",
-            "5505" => "مجموعة أرجان بريميوم 1",
-            "5500" => "مجموعة مضادة لتساقط الشعر",
-            "353" => "مزيل العرق رول أون بالفانيليا",
-            _ => produit.Nom ?? ""
-        };
-    }
-
+        "343" => "معجون الأسنان وايت +",
+        "214" => "ألتيميت كالم نهار",
+        "215" => "ألتيميت كالم ليل",
+        "5511" => "مجموعة تنشيط نمو الشعر",
+        "5509" => "مجموعة ديتوكس للشعر",
+        "5508" => "مجموعة خالية من الكبريتات",
+        "5507" => "مجموعة أرجان بريميوم 2",
+        "5505" => "مجموعة أرجان بريميوم 1",
+        "5500" => "مجموعة مضادة لتساقط الشعر",
+        "353" => "مزيل العرق رول أون بالفانيليا",
+        _ => produit.Nom ?? ""
+    };
+}    
     private string DescriptionProduit(ProduitDto produit)
     {
         if (!Language.IsArabic)
