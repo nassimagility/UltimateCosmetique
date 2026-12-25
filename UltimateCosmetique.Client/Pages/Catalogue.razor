@@ -563,6 +563,12 @@ private string ImageProduit(ProduitDto produit)
     // Accepte aussi bien "5505" que "SKU-5505".
     if (sku.StartsWith("SKU-", StringComparison.OrdinalIgnoreCase))
         sku = sku.Substring(4);
+
+
+if (sku == "603")
+    return "https://ultimatedz.com/images/products/BhyCvZ56DgW1qtEmCpCGNp1PsGfjLZHrrC674wSO.png";
+
+
 if (sku == "605")
     return "https://ultimatedz.com/images/products/JjDkHHCbVsS4d7M63jH8wKiJqstOG9mS3lsiaBk6.png";
 
@@ -696,6 +702,10 @@ private string NomProduit(ProduitDto produit)
 
     if (sku.StartsWith("SKU-", StringComparison.OrdinalIgnoreCase))
         sku = sku.Substring(4);
+if (sku == "603")
+    return Language.IsArabic
+        ? "زيت شجرة الشاي العطري"
+        : "Huile Essentielle Arbre à Thé";
 
     if (sku == "605")
         return Language.IsArabic
