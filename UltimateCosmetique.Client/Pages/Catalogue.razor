@@ -563,6 +563,9 @@ private string ImageProduit(ProduitDto produit)
     // Accepte aussi bien "5505" que "SKU-5505".
     if (sku.StartsWith("SKU-", StringComparison.OrdinalIgnoreCase))
         sku = sku.Substring(4);
+if (sku == "600")
+    return "https://ultimatedz.com/images/products/iKtqtJBf4X0lKjFUIOC9Gu8tkFCLLNb9Rg3RXduz.png";
+
 
 
 if (sku == "603")
@@ -705,6 +708,11 @@ private string NomProduit(ProduitDto produit)
 
     if (sku.StartsWith("SKU-", StringComparison.OrdinalIgnoreCase))
         sku = sku.Substring(4);
+if (sku == "600")
+    return Language.IsArabic
+        ? "زيت النعناع الفلفلي العطري"
+        : "Huile Essentielle Menthe Poivrée";
+
 if (sku == "603")
     return Language.IsArabic
         ? "زيت شجرة الشاي العطري"
